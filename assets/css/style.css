@@ -3100,6 +3100,10 @@ html[data-theme="dark"] .site-navbar + main:not(.login-page-main) {
 }
 
 @media (max-width: 768px) {
+  .packaging-section {
+    padding: 3.5rem 0;
+  }
+
   .books-section {
     padding: 3.5rem 0;
   }
@@ -3119,5 +3123,132 @@ html[data-theme="dark"] .site-navbar + main:not(.login-page-main) {
   .book-page {
     width: min(82vw, 430px);
   }
+}
+
+/* ==========================================================================
+   10. قسم الباكديجنج وألبوم الصور التفاعلي (Packaging Section & Multi-Image Gallery)
+   ========================================================================== */
+.packaging-section {
+  padding: 4.5rem 0;
+  background: linear-gradient(180deg, rgba(29, 95, 233, 0.03), rgba(22, 139, 178, 0.05), transparent);
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+html[data-theme="dark"] .packaging-section {
+  background: #101A2D;
+  border-color: #25344B;
+}
+
+.project-gallery-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  background: rgba(11, 25, 48, 0.85);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.modal-gallery-stage {
+  position: relative;
+}
+
+.modal-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(3, 10, 24, 0.72);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.modal-gallery-nav:hover {
+  background: var(--edge-blue-vibrant);
+  border-color: var(--edge-blue-vibrant);
+}
+
+.modal-gallery-nav.prev {
+  right: 12px;
+}
+
+.modal-gallery-nav.next {
+  left: 12px;
+}
+
+.modal-gallery-counter {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(3, 10, 24, 0.78);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  z-index: 10;
+}
+
+.modal-gallery-thumbs {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.7rem 1.2rem;
+  background: #F1F5F9;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+html[data-theme="dark"] .modal-gallery-thumbs {
+  background: #0B1220;
+}
+
+.modal-gallery-thumb {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+  opacity: 0.6;
+  transition: all 0.2s ease;
+}
+
+.modal-gallery-thumb:hover,
+.modal-gallery-thumb.active {
+  opacity: 1;
+  border-color: var(--edge-blue-vibrant);
+  transform: translateY(-1px);
+}
+
+.modal-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 

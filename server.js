@@ -592,6 +592,28 @@ app.post('/api/uploads/cloudinary-signature', requireAdmin, rateLimit({
   res.json({ success: true, cloudName, apiKey, timestamp, folder, signature });
 });
 
+const VALID_PROJECT_CATEGORIES = [
+  'posts', 'covers', 'frames', 'profiles', 'thum',
+  'certificates', 'packaging', 'social', 'print', 'branding'
+];
+
+function normalizeProjectGallery(galleryInput, coverImage) {
+  const candidates = Array.isArray(galleryInput)
+    ? galleryInput.slice(0, 20).filter(validImageReference)
+    : [];
+  const primary = validImageReference(coverImage) ? coverImage : candidates[0];
+  if (!primary) return [];
+  const unique = [];
+  const seen = new Set();
+  for (const item of [primary, ...candidates]) {
+    if (!seen.has(item)) {
+      seen.add(item);
+      unique.push(item);
+    }
+  }
+  return unique.slice(0, 20);
+}
+
 // 1. جلب المشاريع المضافة (مفتوح للجميع)
 app.get('/api/projects', async (req, res) => {
   try {
@@ -610,7 +632,9 @@ app.get('/api/projects', async (req, res) => {
 app.post('/api/projects', requireAdmin, requireDatabase, async (req, res) => {
   try {
     const data = req.body || {};
-    if (!cleanText(data.title, 160) || !validImageReference(data.image)) {
+    const gallery = normalizeProjectGallery(data.gallery, data.image);
+    const primaryImage = gallery[0];
+    if (!cleanText(data.title, 160) || !primaryImage) {
       return res.status(400).json({ success: false, message: 'اسم المشروع ورابط صورة صالح مطلوبان.' });
     }
     if (data.showInHome !== undefined && typeof data.showInHome !== 'boolean') {
@@ -620,11 +644,12 @@ app.post('/api/projects', requireAdmin, requireDatabase, async (req, res) => {
     const newProj = new Project({
       projectId: `proj-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
       title: cleanText(data.title, 160),
-      category: ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'social', 'print', 'branding'].includes(data.category) ? data.category : 'social',
+      category: VALID_PROJECT_CATEGORIES.includes(data.category) ? data.category : 'social',
       categoryName: cleanText(data.categoryName, 100) || 'تصميم إبداعي',
       client: cleanText(data.client, 120) || 'عميل EDGE',
       year: cleanText(data.year, 4) || new Date().getFullYear().toString(),
-      image: data.image,
+      image: primaryImage,
+      gallery,
       description: cleanText(data.description, 2000),
       tags: Array.isArray(data.tags) ? data.tags.slice(0, 20).map(tag => cleanText(tag, 50)).filter(Boolean) : [],
       features: Array.isArray(data.features) ? data.features.slice(0, 20).map(feature => cleanText(feature, 200)).filter(Boolean) : [],
@@ -644,17 +669,30 @@ app.put('/api/projects/:id', requireAdmin, requireDatabase, async (req, res) => 
   try {
     const { id } = req.params;
     const input = req.body || {};
-    const allowedFields = ['title', 'category', 'categoryName', 'client', 'year', 'image', 'description', 'tags', 'features', 'showInHome'];
+    const allowedFields = ['title', 'category', 'categoryName', 'client', 'year', 'image', 'gallery', 'description', 'tags', 'features', 'showInHome'];
     const data = {};
     for (const field of allowedFields) {
       if (Object.prototype.hasOwnProperty.call(input, field)) data[field] = input[field];
     }
     if (data.title !== undefined) data.title = cleanText(data.title, 160);
-    if (data.category !== undefined && !['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'social', 'print', 'branding'].includes(data.category)) {
+    if (data.category !== undefined && !VALID_PROJECT_CATEGORIES.includes(data.category)) {
       return res.status(400).json({ success: false, message: 'تصنيف المشروع غير صالح.' });
     }
     if (data.image !== undefined && !validImageReference(data.image)) {
       return res.status(400).json({ success: false, message: 'يجب استخدام رابط صورة HTTPS أو صورة من مجلد assets.' });
+    }
+    if (data.gallery !== undefined) {
+      if (!Array.isArray(data.gallery)) {
+        return res.status(400).json({ success: false, message: 'قائمة صور المشروع غير صالحة.' });
+      }
+      const normalizedGallery = normalizeProjectGallery(data.gallery, data.image || data.gallery[0]);
+      if (normalizedGallery.length === 0) {
+        return res.status(400).json({ success: false, message: 'يجب أن يحتوي المشروع على صورة صالحة واحدة على الأقل.' });
+      }
+      data.gallery = normalizedGallery;
+      if (!data.image) {
+        data.image = normalizedGallery[0];
+      }
     }
     if (data.categoryName !== undefined) data.categoryName = cleanText(data.categoryName, 100);
     if (data.client !== undefined) data.client = cleanText(data.client, 120);

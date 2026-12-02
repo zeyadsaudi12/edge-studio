@@ -49,9 +49,27 @@ document.addEventListener('DOMContentLoaded', () => {
      1. تهيئة معرض الأعمال (Portfolio Init & Filtering)
      ========================================================================== */
   const portfolioContainer = document.getElementById('portfolio-grid');
+  const packagingContainer = document.getElementById('packaging-grid');
   const portfolioTabs = document.querySelectorAll('.portfolio-tabs .tab-btn');
 
   let cachedPortfolioItems = [];
+
+  function getProjectImages(item) {
+    if (!item) return [];
+    const list = [];
+    const seen = new Set();
+    const sources = Array.isArray(item.gallery) && item.gallery.length > 0
+      ? [item.image, ...item.gallery]
+      : [item.image];
+    for (const src of sources) {
+      const safe = safeImageSource(src);
+      if (safe && !seen.has(safe)) {
+        seen.add(safe);
+        list.push(safe);
+      }
+    }
+    return list;
+  }
 
   // جلب جميع المشاريع (من الـ API أو التخزين المحلي)
   async function fetchServerProjects() {
@@ -67,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
           client: p.client || 'عميل EDGE',
           year: p.year || '',
           image: p.image,
+          gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (p.image ? [p.image] : []),
           description: p.description || '',
           tags: p.tags || [],
           features: p.features || [],
@@ -107,14 +126,83 @@ document.addEventListener('DOMContentLoaded', () => {
   let isShowingAllGallery = false;
 
   function updateHomeCategoryCounters(allItems) {
-    const total = allItems.length;
     const homeCount = allItems.filter(p => p.showInHome !== false).length;
-    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'social', 'print', 'branding'];
+    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'packaging', 'social', 'print', 'branding'];
     const elAll = document.getElementById('home-count-all');
     if (elAll) elAll.textContent = homeCount;
     cats.forEach(c => {
       const el = document.getElementById(`home-count-${c}`);
       if (el) el.textContent = allItems.filter(p => p.category === c).length;
+    });
+  }
+
+  function createPortfolioCard(item, index) {
+    const images = getProjectImages(item);
+    const coverImg = images[0] || '';
+    const card = document.createElement('div');
+    card.className = 'portfolio-card';
+    card.style.animationDelay = `${Math.min(index, 8) * 45}ms`;
+    card.setAttribute('data-category', item.category);
+    card.style.cursor = 'pointer';
+
+    const tagsHtml = item.tags
+      ? item.tags.map(tag => `<span class="tag-badge">#${escapeHtml(tag)}</span>`).join('')
+      : '';
+
+    const galleryBadgeHtml = images.length > 1
+      ? `<span class="project-gallery-badge"><i class="fa-regular fa-images"></i> ${images.length} صور</span>`
+      : '';
+
+    card.innerHTML = `
+      <div class="portfolio-thumb-wrap">
+        <img src="${coverImg}" alt="${escapeHtml(item.title)}" class="portfolio-thumb" loading="lazy">
+        ${galleryBadgeHtml}
+        <div class="portfolio-overlay">
+          <button class="overlay-btn view-project-btn" data-id="${escapeHtml(item.id)}">
+            <i class="fa-solid fa-expand"></i> ${images.length > 1 ? `معاينة الألبوم (${images.length} صور)` : 'معاينة وتفاصيل'}
+          </button>
+        </div>
+        <div class="mobile-tap-hint">
+          <i class="fa-solid fa-magnifying-glass-plus"></i> ${images.length > 1 ? `${images.length} صور` : 'اضغط للمعاينة'}
+        </div>
+      </div>
+      <div class="portfolio-body">
+        <div class="portfolio-meta">
+          <span class="portfolio-cat-tag">${escapeHtml(item.categoryName)}</span>
+          <span class="portfolio-year">${escapeHtml(item.year)}</span>
+        </div>
+        <h3 class="portfolio-title">${escapeHtml(item.title)}</h3>
+        ${item.description ? `<p class="portfolio-desc">${escapeHtml(item.description)}</p>` : ''}
+        <div class="portfolio-tags">
+          ${tagsHtml}
+        </div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      openPortfolioModal(item.id);
+    });
+
+    return card;
+  }
+
+  function renderPackagingSection(allItems) {
+    if (!packagingContainer) return;
+    const packagingItems = allItems.filter(item => item.category === 'packaging');
+    packagingContainer.innerHTML = '';
+
+    if (packagingItems.length === 0) {
+      packagingContainer.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align:center; padding:3rem; background:var(--bg-card); border:1px dashed var(--border-subtle); border-radius:16px; color:var(--text-muted);">
+          <i class="fa-solid fa-box-open fa-3x" style="margin-bottom:1rem; opacity:0.45; color:var(--edge-cyan-glow); display:block;"></i>
+          سيتم عرض مشاريع الباكديجنج وتغليف المنتجات هنا فور إضافتها من لوحة التحكم.
+        </div>
+      `;
+      return;
+    }
+
+    packagingItems.forEach((item, index) => {
+      packagingContainer.appendChild(createPortfolioCard(item, index));
     });
   }
 
@@ -125,6 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
     portfolioContainer.innerHTML = '';
     const allItems = await fetchServerProjects();
     updateHomeCategoryCounters(allItems);
+    renderPackagingSection(allItems);
 
     const filteredItems = category === 'all'
       ? allItems
@@ -157,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       profiles: 'بروفايلات (Profiles)',
       thum: 'صور مصغرة (Thum)',
       certificates: 'شهادات تقدير',
+      packaging: 'باكديجنج وتغليف (Packaging)',
       social: 'سوشيال ميديا',
       print: 'مطبوعات وتغليف',
       branding: 'هويات بصرية'
@@ -207,47 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     itemsToDisplay.forEach((item, index) => {
-      const card = document.createElement('div');
-      card.className = 'portfolio-card';
-      card.style.animationDelay = `${Math.min(index, 8) * 45}ms`;
-      card.setAttribute('data-category', item.category);
-      card.style.cursor = 'pointer';
-
-      const tagsHtml = item.tags
-        ? item.tags.map(tag => `<span class="tag-badge">#${escapeHtml(tag)}</span>`).join('')
-        : '';
-
-      card.innerHTML = `
-        <div class="portfolio-thumb-wrap">
-          <img src="${safeImageSource(item.image)}" alt="${escapeHtml(item.title)}" class="portfolio-thumb" loading="lazy">
-          <div class="portfolio-overlay">
-            <button class="overlay-btn view-project-btn" data-id="${escapeHtml(item.id)}">
-              <i class="fa-solid fa-expand"></i> معاينة وتفاصيل
-            </button>
-          </div>
-          <div class="mobile-tap-hint">
-            <i class="fa-solid fa-magnifying-glass-plus"></i> اضغط للمعاينة
-          </div>
-        </div>
-        <div class="portfolio-body">
-          <div class="portfolio-meta">
-            <span class="portfolio-cat-tag">${escapeHtml(item.categoryName)}</span>
-            <span class="portfolio-year">${escapeHtml(item.year)}</span>
-          </div>
-          <h3 class="portfolio-title">${escapeHtml(item.title)}</h3>
-          ${item.description ? `<p class="portfolio-desc">${escapeHtml(item.description)}</p>` : ''}
-          <div class="portfolio-tags">
-            ${tagsHtml}
-          </div>
-        </div>
-      `;
-
-      // فتح المعاينة عند النقر على الكارت كاملاً (مريح جداً للهواتف)
-      card.addEventListener('click', () => {
-        openPortfolioModal(item.id);
-      });
-
-      portfolioContainer.appendChild(card);
+      portfolioContainer.appendChild(createPortfolioCard(item, index));
     });
   }
 
@@ -283,20 +333,56 @@ document.addEventListener('DOMContentLoaded', () => {
   const projectModal = document.getElementById('project-modal');
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalBody = document.getElementById('modal-dynamic-content');
+  let activeModalImages = [];
+  let activeModalImgIndex = 0;
+
+  function setModalActiveImage(idx) {
+    if (activeModalImages.length === 0) return;
+    activeModalImgIndex = (idx + activeModalImages.length) % activeModalImages.length;
+    const mainImg = document.getElementById('modal-main-img');
+    const counterEl = document.getElementById('modal-gallery-counter');
+    if (mainImg) mainImg.src = activeModalImages[activeModalImgIndex];
+    if (counterEl) counterEl.textContent = `${activeModalImgIndex + 1} / ${activeModalImages.length}`;
+    document.querySelectorAll('.modal-gallery-thumb').forEach((thumb, i) => {
+      thumb.classList.toggle('active', i === activeModalImgIndex);
+    });
+  }
 
   function openPortfolioModal(id) {
     const allItems = getAllPortfolioItems();
     const item = allItems.find(p => p.id === id);
     if (!item || !projectModal || !modalBody) return;
 
-    const featuresList = item.features
-      ? item.features.map(f => `<li style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check" style="color:var(--edge-cyan-glow);"></i> ${f}</li>`).join('')
+    activeModalImages = getProjectImages(item);
+    activeModalImgIndex = 0;
+    const hasMultiple = activeModalImages.length > 1;
+
+    const thumbsHtml = hasMultiple
+      ? `
+        <div class="modal-gallery-thumbs">
+          ${activeModalImages.map((src, i) => `
+            <button type="button" class="modal-gallery-thumb ${i === 0 ? 'active' : ''}" data-gallery-idx="${i}" aria-label="عرض صورة ${i + 1}">
+              <img src="${src}" alt="${escapeHtml(item.title)} - ${i + 1}">
+            </button>
+          `).join('')}
+        </div>
+      `
       : '';
 
     modalBody.innerHTML = `
-      <div class="modal-img-container">
-        <img src="${safeImageSource(item.gallery ? item.gallery[0] : item.image)}" alt="${escapeHtml(item.title)}">
+      <div class="modal-img-container modal-gallery-stage">
+        <img id="modal-main-img" src="${activeModalImages[0] || ''}" alt="${escapeHtml(item.title)}">
+        ${hasMultiple ? `
+          <button type="button" class="modal-gallery-nav prev" id="modal-gallery-prev" aria-label="الصورة السابقة">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button type="button" class="modal-gallery-nav next" id="modal-gallery-next" aria-label="الصورة التالية">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <span class="modal-gallery-counter" id="modal-gallery-counter">1 / ${activeModalImages.length}</span>
+        ` : ''}
       </div>
+      ${thumbsHtml}
       <div class="modal-details-body">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
           <span class="section-badge" style="font-size:0.8rem; padding:0.25rem 0.75rem;">${escapeHtml(item.categoryName)}</span>
@@ -320,6 +406,22 @@ document.addEventListener('DOMContentLoaded', () => {
     projectModal.classList.add('active');
     document.body.style.overflow = 'hidden';
 
+    if (hasMultiple) {
+      document.getElementById('modal-gallery-prev')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setModalActiveImage(activeModalImgIndex - 1);
+      });
+      document.getElementById('modal-gallery-next')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setModalActiveImage(activeModalImgIndex + 1);
+      });
+      modalBody.querySelectorAll('.modal-gallery-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setModalActiveImage(parseInt(btn.getAttribute('data-gallery-idx'), 10));
+        });
+      });
+    }
+
     document.getElementById('modal-close-action')?.addEventListener('click', closePortfolioModal);
     document.getElementById('modal-request-action')?.addEventListener('click', () => {
       window.requestSpecificCategory(item.category, item.title);
@@ -330,6 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!projectModal) return;
     projectModal.classList.remove('active');
     document.body.style.overflow = '';
+    activeModalImages = [];
   }
 
   modalCloseBtn?.addEventListener('click', closePortfolioModal);
@@ -338,7 +441,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!projectModal?.classList.contains('active')) return;
     if (e.key === 'Escape') closePortfolioModal();
+    if (activeModalImages.length > 1) {
+      if (e.key === 'ArrowLeft') setModalActiveImage(activeModalImgIndex + 1);
+      if (e.key === 'ArrowRight') setModalActiveImage(activeModalImgIndex - 1);
+    }
+  });
+
+  document.getElementById('btn-order-packaging')?.addEventListener('click', () => {
+    selectPackageAndGoToWizard({
+      id: 'print-custom',
+      categoryId: 'print',
+      categoryName: 'مطبوعات وتغليف',
+      name: 'طلب تصميم باكديجنج وتغليف منتجات',
+      price: '200'
+    });
   });
 
   /* ==========================================================================
@@ -528,9 +646,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.requestSpecificCategory = function (catId, projectTitle) {
     closePortfolioModal();
+    const wizardCatMap = {
+      packaging: 'print',
+      print: 'print',
+      certificates: 'print',
+      branding: 'branding',
+      profiles: 'branding'
+    };
+    const mappedCategoryId = wizardCatMap[catId] || (catId === 'social' || catId === 'print' || catId === 'branding' ? catId : 'social');
     const pkg = {
-      id: catId + '-custom',
-      categoryId: catId,
+      id: mappedCategoryId + '-custom',
+      categoryId: mappedCategoryId,
       name: `طلب مخصص مستوحى من: ${projectTitle}`,
       price: 'حسب التفاصيل'
     };

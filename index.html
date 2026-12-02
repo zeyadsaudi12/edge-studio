@@ -46,11 +46,13 @@
             <a href="/portfolio?cat=covers">أغلفة</a>
             <a href="/portfolio?cat=profiles">بروفايلات</a>
             <a href="/portfolio?cat=certificates">شهادات تقدير</a>
+            <a href="#packaging">باكدجنج وتغليف (Packaging)</a>
             <a href="/portfolio?cat=social">سوشيال ميديا</a>
             <a href="/portfolio?cat=print">مطبوعات وتغليف</a>
             <a href="/portfolio?cat=branding">هوية بصرية</a>
           </div>
         </details>
+        <a href="#packaging" class="nav-link">الباكدجنج</a>
         <a href="#books" class="nav-link">الكتب</a>
         <a href="#pricing" class="nav-link">الأسعار</a>
         <details class="nav-dropdown">
@@ -180,6 +182,9 @@
         <button class="tab-btn" data-filter="certificates">
           <i class="fa-solid fa-award"></i> شهادات تقدير (<span id="home-count-certificates">0</span>)
         </button>
+        <button class="tab-btn" data-filter="packaging">
+          <i class="fa-solid fa-box-open"></i> باكدجنج (<span id="home-count-packaging">0</span>)
+        </button>
         <button class="tab-btn" data-filter="branding">
           <i class="fa-solid fa-wand-magic-sparkles"></i> هوية (<span id="home-count-branding">0</span>)
         </button>
@@ -198,6 +203,31 @@
         <button type="button" class="btn btn-primary" id="btn-view-all-gallery" style="padding:0.9rem 2.2rem; font-size:1.05rem; box-shadow:var(--glow-strong); border-radius:var(--radius-full);">
           <i class="fa-solid fa-layer-group"></i> عرض جميع التصاميم بالكامل في المعرض
           <i class="fa-solid fa-chevron-down" style="margin-right:0.5rem; font-size:0.9rem;"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.5 قسم الباكديجنج وتغليف المنتجات (Dedicated Packaging Showcase) -->
+  <section class="packaging-section" id="packaging">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">
+          <i class="fa-solid fa-box-open"></i> تغليف وعبوات احترافية
+        </div>
+        <h2 class="section-title">قسم الباكديجنج وتغليف المنتجات (Packaging)</h2>
+        <p class="section-subtitle">
+          نماذج تصميم العلب، الأكياس، الأكواب، والملصقات التجارية بمختلف الزوايا وبملفات طباعة دقيقة — اضغط على أي مشروع لتصفح جميع صوره
+        </p>
+      </div>
+
+      <div class="portfolio-grid" id="packaging-grid">
+        <!-- تتولد مشاريع الباكديجنج ديناميكياً من app.js -->
+      </div>
+
+      <div style="text-align:center; margin-top:2.2rem;">
+        <button type="button" class="btn btn-outline" id="btn-order-packaging" style="padding:0.85rem 2rem; border-radius:var(--radius-full);">
+          <i class="fa-solid fa-box-open"></i> اطلب تصميم باكديجنج خاص لمشروعك
         </button>
       </div>
     </div>
@@ -835,6 +865,7 @@
           <h4 class="footer-col-title">أقسام الأعمال</h4>
           <ul class="footer-links">
             <li><a href="#portfolio" class="footer-link">سوشيال ميديا</a></li>
+            <li><a href="#packaging" class="footer-link">باكديجنج وتغليف المنتجات</a></li>
             <li><a href="#portfolio" class="footer-link">مطبوعات وتغليف</a></li>
             <li><a href="#portfolio" class="footer-link">هوية بصرية كاملة</a></li>
             <li><a href="#portfolio" class="footer-link">أدلة الهوية واللوجوهات</a></li>

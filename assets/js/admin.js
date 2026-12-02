@@ -538,6 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
           client: p.client,
           year: p.year,
           image: p.image,
+          gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (p.image ? [p.image] : []),
           description: p.description || '',
           tags: p.tags || [],
           features: p.features || [],
@@ -920,7 +921,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadProgressText = document.getElementById('upload-progress-text');
   const btnSubmitProjects = document.getElementById('btn-submit-projects');
 
+  const PROJECT_CATEGORY_NAMES = {
+    posts: 'بوستات (posts)',
+    covers: 'أغلفة (covers)',
+    frames: 'إطارات (frames)',
+    profiles: 'بروفايلات (Profiles)',
+    thum: 'صور مصغرة (Thum)',
+    certificates: 'شهادات تقدير',
+    packaging: 'باكديجنج وتغليف (Packaging)',
+    social: 'سوشيال ميديا',
+    print: 'مطبوعات وتغليف',
+    branding: 'هوية بصرية'
+  };
+
   let selectedRawFiles = [];
+  const multiImagePanel = document.getElementById('proj-multi-image-panel');
+  const selectedPreviewsEl = document.getElementById('proj-selected-previews');
+  const selectedCountEl = document.getElementById('proj-selected-count');
+  const btnClearSelectedImages = document.getElementById('btn-clear-selected-images');
 
   function compressImage(file, maxWidth = 1600, quality = 0.82) {
     return new Promise((resolve, reject) => {
@@ -981,19 +999,96 @@ document.addEventListener('DOMContentLoaded', () => {
     return uploadData.secure_url;
   }
 
-  // اختيار الصور
-  projectImgInput?.addEventListener('change', (e) => {
-    selectedRawFiles = Array.from(e.target.files || []);
+  function renderSelectedFilesPreview() {
+    const previewLabel = document.getElementById('proj-img-preview-label');
+    if (selectedCountEl) selectedCountEl.textContent = selectedRawFiles.length;
 
     if (selectedRawFiles.length === 0) {
-      document.getElementById('proj-img-preview-label').textContent = 'اختر صورة أو صوراً متعددة';
+      if (previewLabel) previewLabel.textContent = 'اختر صورة أو صوراً متعددة';
+      if (multiImagePanel) multiImagePanel.style.display = 'none';
+      if (selectedPreviewsEl) selectedPreviewsEl.innerHTML = '';
       return;
     }
 
-    document.getElementById('proj-img-preview-label').textContent = selectedRawFiles.length === 1 
-      ? `تم اختيار: ${selectedRawFiles[0].name}` 
-      : `تم اختيار (${selectedRawFiles.length}) صور سيتم نشر كل منها كمشروع منفصل`;
+    if (previewLabel) {
+      previewLabel.textContent = selectedRawFiles.length === 1
+        ? `تم اختيار: ${selectedRawFiles[0].file.name}`
+        : `تم اختيار (${selectedRawFiles.length}) صور جاهزة للرفع`;
+    }
+    if (multiImagePanel) multiImagePanel.style.display = 'block';
+    if (!selectedPreviewsEl) return;
+
+    selectedPreviewsEl.innerHTML = '';
+    selectedRawFiles.forEach((entry, index) => {
+      const card = document.createElement('div');
+      card.className = 'admin-gallery-thumb-item';
+      card.innerHTML = `
+        <img src="${entry.previewUrl}" alt="${escapeHtml(entry.file.name)}">
+        ${index === 0 ? '<span class="admin-gallery-cover-tag">الغلاف</span>' : ''}
+        <div class="admin-gallery-thumb-actions">
+          ${index > 0 ? `<button type="button" class="admin-gallery-thumb-btn cover" data-set-cover="${index}" title="تعيين كغلاف رئيسي"><i class="fa-solid fa-star"></i></button>` : ''}
+          <button type="button" class="admin-gallery-thumb-btn remove" data-remove-file="${index}" title="حذف الصورة"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+      selectedPreviewsEl.appendChild(card);
+    });
+
+    selectedPreviewsEl.querySelectorAll('[data-set-cover]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-set-cover'), 10);
+        const [picked] = selectedRawFiles.splice(idx, 1);
+        selectedRawFiles.unshift(picked);
+        renderSelectedFilesPreview();
+      });
+    });
+
+    selectedPreviewsEl.querySelectorAll('[data-remove-file]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-remove-file'), 10);
+        const [removed] = selectedRawFiles.splice(idx, 1);
+        if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        renderSelectedFilesPreview();
+      });
+    });
+  }
+
+  function clearSelectedRawFiles() {
+    selectedRawFiles.forEach(entry => {
+      if (entry?.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+    });
+    selectedRawFiles = [];
+    if (projectImgInput) projectImgInput.value = '';
+    renderSelectedFilesPreview();
+  }
+
+  btnClearSelectedImages?.addEventListener('click', clearSelectedRawFiles);
+
+  // اختيار الصور (يدعم إضافة أكثر من دفعة صور في نفس المشروع)
+  projectImgInput?.addEventListener('change', (e) => {
+    const incoming = Array.from(e.target.files || []).map(file => ({
+      file,
+      previewUrl: URL.createObjectURL(file)
+    }));
+    selectedRawFiles = [...selectedRawFiles, ...incoming].slice(0, 20);
+    e.target.value = '';
+    renderSelectedFilesPreview();
   });
+
+  async function saveProjectToServer(projectPayload) {
+    const res = await fetch('/api/projects', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + adminToken
+      },
+      body: JSON.stringify(projectPayload)
+    });
+    const savedData = await res.json();
+    if (!res.ok || !savedData.success || !savedData.project) {
+      throw new Error(savedData.message || 'تعذر حفظ المشروع.');
+    }
+    return savedData.project;
+  }
 
   addProjectForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1002,82 +1097,96 @@ document.addEventListener('DOMContentLoaded', () => {
     const category = document.getElementById('proj-category').value;
     const client = document.getElementById('proj-client').value.trim() || 'عميل استوديو EDGE';
     const year = document.getElementById('proj-year').value.trim() || new Date().getFullYear().toString();
+    const description = document.getElementById('proj-description')?.value.trim() || '';
     const tagsStr = document.getElementById('proj-tags').value.trim();
     const showInHome = document.getElementById('proj-show-in-home') ? document.getElementById('proj-show-in-home').checked : true;
-    const imgUrlField = document.getElementById('proj-img-url').value.trim();
+    const imgUrlRaw = document.getElementById('proj-img-url').value.trim();
+    const externalUrls = imgUrlRaw
+      ? imgUrlRaw.split(/[\n,]+/).map(u => u.trim()).filter(Boolean)
+      : [];
+    const uploadMode = document.querySelector('input[name="proj-upload-mode"]:checked')?.value || 'single';
 
-    const categoryNames = {
-      posts: 'بوستات (posts)',
-      covers: 'أغلفة (covers)',
-      frames: 'إطارات (frames)',
-      profiles: 'بروفايلات (Profiles)',
-      thum: 'صور مصغرة (Thum)',
-      certificates: 'شهادات تقدير',
-      social: 'سوشيال ميديا',
-      print: 'مطبوعات وتغليف',
-      branding: 'هوية بصرية'
-    };
-
+    const totalSources = selectedRawFiles.length + externalUrls.length;
     const hasFiles = selectedRawFiles.length > 0;
-    const totalItems = hasFiles ? selectedRawFiles.length : 1;
+    const totalSteps = totalSources > 0 ? totalSources : 1;
 
     // إظهار شريط التحميل وتعطيل زر النشر أثناء الرفع
     if (uploadProgressContainer) uploadProgressContainer.style.display = 'block';
     if (uploadProgressBar) uploadProgressBar.style.width = '0%';
     if (uploadProgressPercent) uploadProgressPercent.textContent = '0%';
-    if (uploadProgressText) uploadProgressText.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--edge-cyan-glow);"></i> جاري تجهيز وضغط الصور... (0 / ${totalItems})`;
+    if (uploadProgressText) uploadProgressText.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--edge-cyan-glow);"></i> جاري تجهيز وضغط الصور... (0 / ${totalSteps})`;
     if (btnSubmitProjects) btnSubmitProjects.disabled = true;
 
     try {
       const customProjects = getLocalProjects();
+      const uploadedImageUrls = [];
 
-      for (let i = 0; i < totalItems; i++) {
-        let finalImg = 'assets/img/logo-blue-bg.jpg';
-
-        if (hasFiles) {
-          if (uploadProgressText) {
-            uploadProgressText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-fade" style="color:var(--edge-cyan-glow);"></i> جاري رفع ونشر المشروع (${i + 1} من ${totalItems})...`;
-          }
-          finalImg = await uploadProjectImage(selectedRawFiles[i]);
-        } else if (imgUrlField) {
-          finalImg = imgUrlField;
+      for (let i = 0; i < selectedRawFiles.length; i++) {
+        if (uploadProgressText) {
+          uploadProgressText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up fa-fade" style="color:var(--edge-cyan-glow);"></i> جاري رفع الصورة (${i + 1} من ${selectedRawFiles.length})...`;
         }
-
-        const projectTitle = totalItems > 1 ? `${title} #${i + 1}` : title;
-
-        const newProject = {
-          id: 'custom-proj-' + Date.now() + '-' + i,
-          title: projectTitle,
-          category: category,
-          categoryName: categoryNames[category] || 'تصميم إبداعي',
-          client: client,
-          year: year,
-          image: finalImg,
-          description: '',
-          tags: tagsStr ? tagsStr.split(',').map(t => t.trim()) : [categoryNames[category]],
-          features: [],
-          showInHome: showInHome
-        };
-
-        const res = await fetch('/api/projects', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + adminToken
-          },
-          body: JSON.stringify(newProject)
-        });
-        const savedData = await res.json();
-        if (!res.ok || !savedData.success || !savedData.project) {
-          throw new Error(savedData.message || 'تعذر حفظ المشروع.');
-        }
-        newProject.id = savedData.project.projectId || savedData.project._id || newProject.id;
-        customProjects.unshift(newProject);
-
-        // تحديث شريط التقدم بنسبة مئوية
-        const percent = Math.round(((i + 1) / totalItems) * 100);
+        const url = await uploadProjectImage(selectedRawFiles[i].file);
+        uploadedImageUrls.push(url);
+        const percent = Math.round(((i + 1) / totalSteps) * (uploadMode === 'single' ? 85 : 100));
         if (uploadProgressBar) uploadProgressBar.style.width = `${percent}%`;
         if (uploadProgressPercent) uploadProgressPercent.textContent = `${percent}%`;
+      }
+
+      const allImages = [...uploadedImageUrls, ...externalUrls];
+      if (allImages.length === 0) {
+        allImages.push('assets/img/logo-blue-bg.jpg');
+      }
+
+      const parsedTags = tagsStr
+        ? tagsStr.split(',').map(t => t.trim()).filter(Boolean)
+        : [PROJECT_CATEGORY_NAMES[category] || category];
+
+      let createdCount = 0;
+
+      if (uploadMode === 'multiple' && allImages.length > 1) {
+        for (let i = 0; i < allImages.length; i++) {
+          const singleImg = allImages[i];
+          const newProject = {
+            id: 'custom-proj-' + Date.now() + '-' + i,
+            title: `${title} #${i + 1}`,
+            category,
+            categoryName: PROJECT_CATEGORY_NAMES[category] || 'تصميم إبداعي',
+            client,
+            year,
+            image: singleImg,
+            gallery: [singleImg],
+            description,
+            tags: parsedTags,
+            features: [],
+            showInHome
+          };
+          const savedProject = await saveProjectToServer(newProject);
+          newProject.id = savedProject.projectId || savedProject._id || newProject.id;
+          customProjects.unshift(newProject);
+          createdCount += 1;
+        }
+      } else {
+        if (uploadProgressText) {
+          uploadProgressText.innerHTML = `<i class="fa-solid fa-database fa-fade" style="color:var(--edge-cyan-glow);"></i> جاري حفظ المشروع وألبوم الصور (${allImages.length})...`;
+        }
+        const newProject = {
+          id: 'custom-proj-' + Date.now(),
+          title,
+          category,
+          categoryName: PROJECT_CATEGORY_NAMES[category] || 'تصميم إبداعي',
+          client,
+          year,
+          image: allImages[0],
+          gallery: allImages,
+          description,
+          tags: parsedTags,
+          features: [],
+          showInHome
+        };
+        const savedProject = await saveProjectToServer(newProject);
+        newProject.id = savedProject.projectId || savedProject._id || newProject.id;
+        customProjects.unshift(newProject);
+        createdCount = 1;
       }
 
       // حفظ آمن بدون انهيار الكود في حال امتلاء الـ LocalStorage
@@ -1094,15 +1203,18 @@ document.addEventListener('DOMContentLoaded', () => {
           if (uploadProgressContainer) uploadProgressContainer.style.display = 'none';
           if (btnSubmitProjects) btnSubmitProjects.disabled = false;
           addProjectForm.reset();
-          selectedRawFiles = [];
-          document.getElementById('proj-img-preview-label').textContent = 'اختر صورة أو صوراً متعددة';
+          clearSelectedRawFiles();
           await fetchServerProjects();
           renderAdminProjects();
-          alert(totalItems > 1 ? `تم نشر (${totalItems}) مشاريع بنجاح 100% في المعرض!` : 'تم نشر المشروع بنجاح 100% في المعرض!');
+          alert(
+            createdCount > 1
+              ? `تم نشر (${createdCount}) مشاريع بنجاح 100% في المعرض!`
+              : `تم نشر المشروع بنجاح (${allImages.length} ${allImages.length > 1 ? 'صور' : 'صورة'}) في المعرض!`
+          );
         } catch (postErr) {
           console.error(postErr);
         }
-      }, 500);
+      }, 400);
 
     } catch (mainErr) {
       console.error('خطأ أثناء رفع المشاريع:', mainErr);
@@ -1148,14 +1260,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // تحديث أعداد المشاريع في الأزرار
     const countAll = allProjects.length;
-    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'social', 'print', 'branding'];
+    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'packaging', 'social', 'print', 'branding'];
     if (document.getElementById('count-all-proj')) document.getElementById('count-all-proj').textContent = countAll;
     cats.forEach(c => {
       const el = document.getElementById(`count-${c}-proj`);
       if (el) el.textContent = allProjects.filter(p => p.category === c).length;
     });
 
-    // تصفية المشاريع حسب القسم المختار (سوشيال ميديا، مطبوعات، هوية بصرية)
+    // تصفية المشاريع حسب القسم المختار
     const filteredProjects = currentProjectFilter === 'all'
       ? allProjects
       : allProjects.filter(p => p.category === currentProjectFilter);
@@ -1176,9 +1288,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('div');
       card.className = 'admin-project-card';
       const projectId = escapeHtml(proj.id);
+      const galleryList = Array.isArray(proj.gallery) && proj.gallery.length > 0 ? proj.gallery : (proj.image ? [proj.image] : []);
 
       card.innerHTML = `
-        <img src="${safeImageSource(proj.image)}" alt="${escapeHtml(proj.title)}" class="admin-project-img">
+        <div class="admin-project-img-wrap">
+          <img src="${safeImageSource(galleryList[0] || proj.image)}" alt="${escapeHtml(proj.title)}" class="admin-project-img">
+          ${galleryList.length > 1 ? `<span class="admin-project-gallery-badge"><i class="fa-regular fa-images"></i> ${galleryList.length} صور</span>` : ''}
+        </div>
         <div class="admin-project-body">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="badge-status in_progress">${escapeHtml(proj.categoryName)}</span>
@@ -1273,14 +1389,83 @@ document.addEventListener('DOMContentLoaded', () => {
   const editProjCloseBtn = document.getElementById('edit-proj-modal-close-btn');
   const editProjCancelBtn = document.getElementById('edit-proj-cancel-btn');
   const editProjImgInput = document.getElementById('edit-proj-img-file');
-  let editSelectedImgFile = null;
+  const editProjGalleryList = document.getElementById('edit-proj-gallery-list');
+  const editProjAddUrlBtn = document.getElementById('edit-proj-add-url-btn');
+  let editGalleryItems = []; // { type: 'url', url } | { type: 'file', file, previewUrl }
+
+  function renderEditGalleryPreview() {
+    if (!editProjGalleryList) return;
+    editProjGalleryList.innerHTML = '';
+
+    editGalleryItems.forEach((entry, index) => {
+      const src = entry.type === 'url' ? safeImageSource(entry.url) : entry.previewUrl;
+      const itemEl = document.createElement('div');
+      itemEl.className = 'admin-gallery-thumb-item';
+      itemEl.innerHTML = `
+        <img src="${src}" alt="صورة ${index + 1}">
+        ${index === 0 ? '<span class="admin-gallery-cover-tag">الغلاف</span>' : ''}
+        <div class="admin-gallery-thumb-actions">
+          ${index > 0 ? `<button type="button" class="admin-gallery-thumb-btn cover" data-edit-cover="${index}" title="تعيين كغلاف رئيسي"><i class="fa-solid fa-star"></i></button>` : ''}
+          <button type="button" class="admin-gallery-thumb-btn remove" data-edit-remove="${index}" title="حذف الصورة"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `;
+      editProjGalleryList.appendChild(itemEl);
+    });
+
+    editProjGalleryList.querySelectorAll('[data-edit-cover]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-edit-cover'), 10);
+        const [picked] = editGalleryItems.splice(idx, 1);
+        editGalleryItems.unshift(picked);
+        renderEditGalleryPreview();
+      });
+    });
+
+    editProjGalleryList.querySelectorAll('[data-edit-remove]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (editGalleryItems.length <= 1) {
+          alert('يجب أن يحتوي المشروع على صورة واحدة على الأقل.');
+          return;
+        }
+        const idx = parseInt(btn.getAttribute('data-edit-remove'), 10);
+        const [removed] = editGalleryItems.splice(idx, 1);
+        if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        renderEditGalleryPreview();
+      });
+    });
+
+    const newFilesCount = editGalleryItems.filter(i => i.type === 'file').length;
+    const fileLabel = document.getElementById('edit-proj-file-label');
+    if (fileLabel) {
+      fileLabel.textContent = newFilesCount > 0
+        ? `تمت إضافة (${newFilesCount}) صور جديدة (ستُرفع عند الحفظ)`
+        : 'اختيار صورة أو صور إضافية';
+    }
+  }
 
   editProjImgInput?.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      editSelectedImgFile = file;
-      document.getElementById('edit-proj-file-label').textContent = `تم اختيار: ${file.name}`;
+    const incoming = Array.from(e.target.files || []).map(file => ({
+      type: 'file',
+      file,
+      previewUrl: URL.createObjectURL(file)
+    }));
+    editGalleryItems = [...editGalleryItems, ...incoming].slice(0, 20);
+    e.target.value = '';
+    renderEditGalleryPreview();
+  });
+
+  editProjAddUrlBtn?.addEventListener('click', () => {
+    const urlInput = document.getElementById('edit-proj-img-url');
+    const url = urlInput?.value.trim();
+    if (!url) return;
+    if (!/^https:\/\/[^\s]+$/i.test(url) && !/^\/?assets\/[a-zA-Z0-9._/-]+$/.test(url)) {
+      alert('يرجى إدخال رابط صورة صالح يبدأ بـ https://');
+      return;
     }
+    editGalleryItems.push({ type: 'url', url });
+    editGalleryItems = editGalleryItems.slice(0, 20);
+    urlInput.value = '';
+    renderEditGalleryPreview();
   });
 
   function openEditProjectModal(projId) {
@@ -1293,19 +1478,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('edit-proj-category').value = proj.category || 'social';
     document.getElementById('edit-proj-client').value = proj.client || '';
     document.getElementById('edit-proj-year').value = proj.year || '';
-    document.getElementById('edit-proj-img-url').value = proj.image || '';
+    document.getElementById('edit-proj-img-url').value = '';
+    if (document.getElementById('edit-proj-description')) {
+      document.getElementById('edit-proj-description').value = proj.description || '';
+    }
     document.getElementById('edit-proj-tags').value = proj.tags ? proj.tags.join(', ') : '';
     if (document.getElementById('edit-proj-show-in-home')) {
       document.getElementById('edit-proj-show-in-home').checked = proj.showInHome !== false;
     }
 
-    editSelectedImgFile = null;
-    document.getElementById('edit-proj-file-label').textContent = 'اختيار صورة جديدة من جهازك';
+    const existingImages = Array.isArray(proj.gallery) && proj.gallery.length > 0
+      ? proj.gallery
+      : (proj.image ? [proj.image] : []);
+    editGalleryItems = existingImages.map(url => ({ type: 'url', url }));
+    renderEditGalleryPreview();
 
     editProjModal.classList.add('active');
   }
 
   function closeEditProjectModal() {
+    editGalleryItems.forEach(entry => {
+      if (entry?.previewUrl) URL.revokeObjectURL(entry.previewUrl);
+    });
+    editGalleryItems = [];
     editProjModal?.classList.remove('active');
   }
 
@@ -1322,50 +1517,53 @@ document.addEventListener('DOMContentLoaded', () => {
     const title = document.getElementById('edit-proj-title').value.trim();
     const category = document.getElementById('edit-proj-category').value;
     const client = document.getElementById('edit-proj-client').value.trim() || 'عميل EDGE';
-    const year = document.getElementById('edit-proj-year').value.trim() || '2024';
-    const imgUrl = document.getElementById('edit-proj-img-url').value.trim();
+    const year = document.getElementById('edit-proj-year').value.trim() || '2026';
+    const extraUrlInput = document.getElementById('edit-proj-img-url').value.trim();
+    const description = document.getElementById('edit-proj-description')?.value.trim() || '';
     const tagsStr = document.getElementById('edit-proj-tags').value.trim();
     const showInHome = document.getElementById('edit-proj-show-in-home') ? document.getElementById('edit-proj-show-in-home').checked : true;
 
-    let finalImg;
+    const finalGallery = [];
     try {
-      finalImg = editSelectedImgFile
-        ? await uploadProjectImage(editSelectedImgFile)
-        : imgUrl || 'assets/img/logo-blue-bg.jpg';
+      for (const entry of editGalleryItems) {
+        if (entry.type === 'file') {
+          const uploadedUrl = await uploadProjectImage(entry.file);
+          finalGallery.push(uploadedUrl);
+        } else if (entry.url && !/^data:image\//i.test(entry.url)) {
+          finalGallery.push(entry.url);
+        }
+      }
+      if (extraUrlInput) {
+        finalGallery.push(extraUrlInput);
+      }
     } catch (error) {
       alert(error.message || 'تعذر رفع الصورة.');
       return;
     }
 
-    const categoryNames = {
-      posts: 'بوستات (posts)',
-      covers: 'أغلفة (covers)',
-      frames: 'إطارات (frames)',
-      profiles: 'بروفايلات (Profiles)',
-      thum: 'صور مصغرة (Thum)',
-      certificates: 'شهادات تقدير',
-      social: 'سوشيال ميديا',
-      print: 'مطبوعات وتغليف',
-      branding: 'هوية بصرية'
-    };
+    const primaryImage = finalGallery[0] || 'assets/img/logo-blue-bg.jpg';
 
     const updatedProject = {
       id: id,
       title: title,
       category: category,
-      categoryName: categoryNames[category] || 'تصميم إبداعي',
+      categoryName: PROJECT_CATEGORY_NAMES[category] || 'تصميم إبداعي',
       client: client,
       year: year,
-      image: finalImg,
-      description: '',
-      tags: tagsStr ? tagsStr.split(',').map(t => t.trim()) : [categoryNames[category]],
+      image: primaryImage,
+      gallery: finalGallery.length > 0 ? finalGallery : [primaryImage],
+      description: description,
+      tags: tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : [PROJECT_CATEGORY_NAMES[category] || category],
       features: [],
       showInHome: showInHome
     };
 
     try {
       const updatePayload = { ...updatedProject };
-      if (!editSelectedImgFile && /^data:image\//i.test(finalImg)) delete updatePayload.image;
+      if (finalGallery.length === 0) {
+        delete updatePayload.image;
+        delete updatePayload.gallery;
+      }
       const response = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: {
@@ -1377,10 +1575,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || 'تعذر حفظ تعديلات المشروع.');
 
+      const savedProj = result.project || updatedProject;
+      const mergedUpdated = {
+        ...updatedProject,
+        image: savedProj.image || updatedProject.image,
+        gallery: Array.isArray(savedProj.gallery) && savedProj.gallery.length > 0 ? savedProj.gallery : updatedProject.gallery
+      };
+
       let customProjects = getLocalProjects();
       const existingIndex = customProjects.findIndex(p => p.id === id);
-      if (existingIndex !== -1) customProjects[existingIndex] = updatedProject;
-      else customProjects.unshift(updatedProject);
+      if (existingIndex !== -1) customProjects[existingIndex] = mergedUpdated;
+      else customProjects.unshift(mergedUpdated);
 
       safeSaveLocalProjects(customProjects);
       closeEditProjectModal();

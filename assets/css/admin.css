@@ -776,6 +776,91 @@ body {
   flex-grow: 1;
 }
 
+.admin-project-img-wrap {
+  position: relative;
+}
+
+.admin-project-gallery-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(3, 10, 24, 0.82);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-gallery-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.65rem;
+}
+
+.admin-gallery-thumb-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.admin-gallery-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-gallery-cover-tag {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: var(--edge-blue-vibrant);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+}
+
+.admin-gallery-thumb-actions {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.admin-gallery-thumb-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(3, 10, 24, 0.85);
+  color: #fff;
+  font-size: 0.7rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-gallery-thumb-btn.remove:hover {
+  background: #EF4444;
+}
+
+.admin-gallery-thumb-btn.cover:hover {
+  background: var(--edge-blue-vibrant);
+}
+
 .admin-project-actions {
   display: flex;
   gap: 0.6rem;

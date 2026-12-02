@@ -357,6 +357,7 @@
                     <option value="profiles">بروفايلات (Profiles)</option>
                     <option value="thum">صور مصغرة (Thum)</option>
                     <option value="certificates">شهادات تقدير</option>
+                    <option value="packaging">باكديجنج وتغليف (Packaging)</option>
                     <option value="social">سوشيال ميديا عام (Social Media)</option>
                     <option value="print">مطبوعات وتغليف (Print & Packaging)</option>
                     <option value="branding">هوية بصرية (Visual Identity)</option>
@@ -370,12 +371,12 @@
 
                 <div class="form-group">
                   <label class="form-label">سنة التنفيذ</label>
-                  <input type="text" id="proj-year" class="form-input" value="2024">
+                  <input type="text" id="proj-year" class="form-input" value="2026">
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label">رابط صورة (أو ارفع صوراً متعددة بالأسفل):</label>
-                  <input type="url" id="proj-img-url" class="form-input" placeholder="https://example.com/image.jpg">
+                  <label class="form-label">رابط صورة أو أكثر (افصل بين الروابط بفاصلة أو سطر):</label>
+                  <textarea id="proj-img-url" class="form-input" rows="2" placeholder="https://example.com/image1.jpg, https://example.com/image2.jpg" style="resize:vertical; min-height:44px;"></textarea>
                 </div>
 
                 <div class="form-group">
@@ -386,9 +387,37 @@
                   <input type="file" id="proj-img-file" accept="image/*" multiple style="display:none;">
                 </div>
 
+                <!-- معاينة الصور المختارة والتحكم في طريقة النشر -->
+                <div class="form-group full" id="proj-multi-image-panel" style="display:none;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+                    <span class="form-label" style="margin:0;">
+                      <i class="fa-regular fa-images" style="color:var(--edge-cyan-glow);"></i> الصور المختارة للمشروع (<span id="proj-selected-count">0</span>):
+                    </span>
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-clear-selected-images" style="font-size:0.78rem; padding:0.25rem 0.65rem;">
+                      <i class="fa-solid fa-trash-can"></i> مسح الصور المختارة
+                    </button>
+                  </div>
+                  <div id="proj-selected-previews" class="admin-gallery-preview-grid"></div>
+                  <div id="proj-upload-mode-wrap" style="margin-top:0.8rem; display:flex; flex-wrap:wrap; gap:0.8rem; background:rgba(255,255,255,0.03); padding:0.75rem 1rem; border-radius:10px; border:1px solid var(--border-subtle);">
+                    <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-size:0.88rem;">
+                      <input type="radio" name="proj-upload-mode" value="single" checked style="accent-color:var(--edge-blue-vibrant); cursor:pointer;">
+                      <span><i class="fa-solid fa-layer-group" style="color:var(--edge-cyan-glow);"></i> ألبوم صور داخل مشروع واحد</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-size:0.88rem;">
+                      <input type="radio" name="proj-upload-mode" value="multiple" style="accent-color:var(--edge-blue-vibrant); cursor:pointer;">
+                      <span><i class="fa-solid fa-clone" style="color:var(--text-muted);"></i> نشر كل صورة كمشروع منفصل</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label">وصف المشروع أو تفاصيل التنفيذ (اختياري):</label>
+                  <input type="text" id="proj-description" class="form-input" placeholder="مثال: تصميم علبة كرتون مقوى + كيس مطبوع + ستيكر بمقاسات الطباعة">
+                </div>
+
                 <div class="form-group full">
                   <label class="form-label">الكلمات المفتاحية والتاجات (مفصولة بفواصل):</label>
-                  <input type="text" id="proj-tags" class="form-input" placeholder="مثال: تصميم شعار, هوية كافيهات, منيو فاخر, علب تغليف">
+                  <input type="text" id="proj-tags" class="form-input" placeholder="مثال: باكديجنج, تغليف منتجات, علب, تصميم شعار">
                 </div>
 
                 <div class="form-group full" style="display:flex; align-items:center; gap:0.6rem; background:rgba(255,255,255,0.03); padding:0.8rem 1rem; border-radius:10px; border:1px solid var(--border-subtle);">
@@ -453,6 +482,9 @@
               </button>
               <button class="btn btn-outline btn-sm btn-proj-filter" data-proj-cat="certificates">
                 <i class="fa-solid fa-award"></i> شهادات تقدير (<span id="count-certificates-proj">0</span>)
+              </button>
+              <button class="btn btn-outline btn-sm btn-proj-filter" data-proj-cat="packaging">
+                <i class="fa-solid fa-box-open"></i> باكديجنج (<span id="count-packaging-proj">0</span>)
               </button>
               <button class="btn btn-outline btn-sm btn-proj-filter" data-proj-cat="social">
                 <i class="fa-solid fa-share-nodes"></i> سوشيال ميديا (<span id="count-social-proj">0</span>)
@@ -683,6 +715,7 @@
                 <option value="profiles">بروفايلات (Profiles)</option>
                 <option value="thum">صور مصغرة (Thum)</option>
                 <option value="certificates">شهادات تقدير</option>
+                <option value="packaging">باكديجنج وتغليف (Packaging)</option>
                 <option value="social">سوشيال ميديا عام (Social Media)</option>
                 <option value="print">مطبوعات وتغليف (Print & Packaging)</option>
                 <option value="branding">هوية بصرية (Visual Identity)</option>
@@ -697,15 +730,28 @@
               <input type="text" id="edit-proj-year" class="form-input">
             </div>
             <div class="form-group">
-              <label class="form-label">رابط صورة المشروع</label>
-              <input type="text" id="edit-proj-img-url" class="form-input">
+              <label class="form-label">إضافة رابط صورة إضافية (اختياري)</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="edit-proj-img-url" class="form-input" placeholder="https://example.com/image.jpg">
+                <button type="button" class="btn btn-outline btn-sm" id="edit-proj-add-url-btn" title="إضافة الرابط لألبوم المشروع">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
             </div>
             <div class="form-group">
-              <label class="form-label">أو رفع صورة بديلة من جهازك:</label>
+              <label class="form-label">رفع صور إضافية من جهازك:</label>
               <label for="edit-proj-img-file" class="btn btn-outline" style="width:100%; cursor:pointer;">
-                <i class="fa-solid fa-upload"></i> <span id="edit-proj-file-label">اختيار صورة جديدة</span>
+                <i class="fa-solid fa-upload"></i> <span id="edit-proj-file-label">اختيار صورة أو صور إضافية</span>
               </label>
-              <input type="file" id="edit-proj-img-file" accept="image/*" style="display:none;">
+              <input type="file" id="edit-proj-img-file" accept="image/*" multiple style="display:none;">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">صور المشروع الحالية (اضغط التاج لتعيينها كغلاف أو × للحذف):</label>
+              <div id="edit-proj-gallery-list" class="admin-gallery-preview-grid"></div>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">وصف المشروع (اختياري):</label>
+              <input type="text" id="edit-proj-description" class="form-input">
             </div>
             <div class="form-group full">
               <label class="form-label">التاجات والكلمات المفتاحية (مفصولة بفواصل):</label>

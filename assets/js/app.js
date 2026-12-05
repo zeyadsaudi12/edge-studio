@@ -1354,7 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid = document.getElementById('books-grid');
   const modal = document.getElementById('book-reader-modal');
   const titleElement = document.getElementById('book-reader-title');
-  const canvas = document.getElementById('book-page-canvas');
+  const pdfFrame = document.getElementById('book-pdf-frame');
   const loading = document.getElementById('book-loading');
   const pageElement = document.getElementById('book-current-page');
   const pageInfo = document.getElementById('book-page-info');
@@ -1399,7 +1399,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function renderPage() {
-    if (!canvas || totalPages === 0) return;
+    if (!pdfFrame || totalPages === 0) return;
     if (loading) loading.style.display = 'grid';
     try {
       let pageOffset = 0;
@@ -1410,34 +1410,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (targetPart >= readerParts.length) throw new Error('Page is outside the book.');
-      if (currentPartIndex !== targetPart) {
-        if (currentPdf) await currentPdf.destroy();
-        currentPdf = await pdfjsLib.getDocument({
-          url: readerParts[targetPart],
-          withCredentials: false
-        }).promise;
-        currentPartIndex = targetPart;
-      }
-
-      const page = await currentPdf.getPage(currentPage - pageOffset);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const stage = document.getElementById('book-stage');
-      // Fit every PDF page within the reader, preserving its native orientation.
-      // This keeps landscape handouts wide and portrait books tall without stretching.
-      const maxWidth = Math.max(1, (stage?.clientWidth || window.innerWidth) - 24);
-      const maxHeight = Math.max(1, (stage?.clientHeight || window.innerHeight * 0.7) - 24);
-      const displayScale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height);
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const viewport = page.getViewport({ scale: Math.max(displayScale * pixelRatio, 0.1) });
-      if (pageElement) {
-        pageElement.style.width = `${Math.round(baseViewport.width * displayScale)}px`;
-        pageElement.style.height = `${Math.round(baseViewport.height * displayScale)}px`;
-        pageElement.style.aspectRatio = `${baseViewport.width} / ${baseViewport.height}`;
-      }
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      if (loading) loading.style.display = 'none';
+      const pageInPart = currentPage - pageOffset;
+      // The browser's PDF engine preserves complex embedded Arabic fonts that
+      // canvas-based PDF.js can render as detached or reordered glyphs.
+      pdfFrame.src = `${readerParts[targetPart]}#page=${pageInPart}&zoom=page-fit`;
       if (pageInfo) pageInfo.textContent = `${currentPage} / ${totalPages}`;
     } catch (error) {
       console.error('تعذر عرض صفحة من الكتاب:', error);
@@ -1514,6 +1490,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentPdf = null;
     currentPartIndex = -1;
     totalPages = 0;
+    if (pdfFrame) pdfFrame.src = 'about:blank';
   }
 
   grid?.addEventListener('click', (event) => {
@@ -1561,6 +1538,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelector('.book-reader-modal')?.addEventListener('contextmenu', event => event.preventDefault());
   document.querySelector('.book-reader-modal')?.addEventListener('dragstart', event => event.preventDefault());
+  pdfFrame?.addEventListener('load', () => {
+    if (loading) loading.style.display = 'none';
+  });
 
   loadBooks();
 });

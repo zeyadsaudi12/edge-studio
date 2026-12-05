@@ -3041,9 +3041,8 @@ html[data-theme="dark"] .site-navbar + main:not(.login-page-main) {
 }
 
 .book-page {
-  /* The reader assigns the exact page dimensions after reading the PDF. */
-  width: auto;
-  height: auto;
+  width: min(100%, 900px);
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   background: #fff;
@@ -3065,12 +3064,12 @@ html[data-theme="dark"] .site-navbar + main:not(.login-page-main) {
   opacity: 0.72;
 }
 
-.book-page canvas {
+.book-page iframe {
   width: 100%;
   height: 100%;
   display: block;
+  border: 0;
   user-select: none;
-  pointer-events: none;
 }
 
 .book-loading {

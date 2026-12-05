@@ -1420,7 +1420,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const page = await currentPdf.getPage(currentPage - pageOffset);
-      const viewport = page.getViewport({ scale: 1.45 });
+      const baseViewport = page.getViewport({ scale: 1 });
+      const stage = document.getElementById('book-stage');
+      // Fit every PDF page within the reader, preserving its native orientation.
+      // This keeps landscape handouts wide and portrait books tall without stretching.
+      const maxWidth = Math.max(1, (stage?.clientWidth || window.innerWidth) - 24);
+      const maxHeight = Math.max(1, (stage?.clientHeight || window.innerHeight * 0.7) - 24);
+      const displayScale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height);
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: Math.max(displayScale * pixelRatio, 0.1) });
+      if (pageElement) {
+        pageElement.style.width = `${Math.round(baseViewport.width * displayScale)}px`;
+        pageElement.style.height = `${Math.round(baseViewport.height * displayScale)}px`;
+        pageElement.style.aspectRatio = `${baseViewport.width} / ${baseViewport.height}`;
+      }
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;

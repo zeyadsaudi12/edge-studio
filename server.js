@@ -624,6 +624,9 @@ app.get('/api/books', async (req, res) => {
 
 async function serveBookPdf(req, res, partIndex) {
   try {
+    if (req.headers['sec-fetch-dest'] === 'document') {
+      return res.status(403).send('غير مسموح بتحميل أو فتح هذا الملف مباشرة خارج قارئ الموقع.');
+    }
     if (!isDbConnected) return res.status(503).json({ success: false, message: 'المكتبة غير متاحة حالياً.' });
     const book = await Book.findOne({
       $or: [{ bookId: req.params.id }, ...(mongoose.isValidObjectId(req.params.id) ? [{ _id: req.params.id }] : [])]

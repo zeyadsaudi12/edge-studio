@@ -1,10 +1,12 @@
 /**
- * EDGE Store - Books Library & Protected Canvas PDF Reader
- * Restores the protected canvas-based PDF.js viewer (no browser download toolbar),
- * preserves native page orientation (portrait & landscape), and lazy-loads PDF.js on demand.
+ * EDGE Store - Books Library & Protected Arabic-Safe PDF Reader
+ * Uses the browser's native PDF engine (preserving complex Adobe/Arabic fonts 100%)
+ * with toolbar=0&navpanes=0&scrollbar=0, a transparent right-click/drag shield overlay,
+ * keyboard save/print blocking, and lazy-loaded PDF.js for exact page counting.
  */
 (() => {
   const { escapeHtml, getOptimizedImageUrl, safeImageSource } = window.EdgeConfig;
+  const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174';
   let pdfJsPromise = null;
 
   function loadPdfJs() {
@@ -13,7 +15,7 @@
 
     pdfJsPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.src = `${PDFJS_BASE}/pdf.min.js`;
       script.async = true;
       script.onload = () => resolve(window.pdfjsLib);
       script.onerror = () => reject(new Error('تعذر تحميل عارض PDF.'));
@@ -22,11 +24,22 @@
     return pdfJsPromise;
   }
 
+  function buildPdfJsOptions(url) {
+    return {
+      url,
+      withCredentials: false,
+      cMapUrl: `${PDFJS_BASE}/cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `${PDFJS_BASE}/standard_fonts/`
+    };
+  }
+
   function initBooks() {
     const grid = document.getElementById('books-grid');
     const modal = document.getElementById('book-reader-modal');
     const titleElement = document.getElementById('book-reader-title');
-    const canvas = document.getElementById('book-page-canvas');
+    const pdfFrame = document.getElementById('book-pdf-frame');
+    const shield = document.getElementById('book-page-shield');
     const loading = document.getElementById('book-loading');
     const pageElement = document.getElementById('book-current-page');
     const pageInfo = document.getElementById('book-page-info');
@@ -72,11 +85,34 @@
       }
     }
 
-    async function renderPage() {
-      if (!canvas || totalPages === 0) return;
-      if (loading) loading.style.display = 'grid';
+    async function fitPageOrientation(pageInPart, targetPart) {
       try {
         const pdfjsLib = await loadPdfJs();
+        if (currentPartIndex !== targetPart) {
+          if (currentPdf) await currentPdf.destroy();
+          currentPdf = await pdfjsLib.getDocument(buildPdfJsOptions(readerParts[targetPart])).promise;
+          currentPartIndex = targetPart;
+        }
+        const page = await currentPdf.getPage(pageInPart);
+        const vp = page.getViewport({ scale: 1 });
+        const stage = document.getElementById('book-stage');
+        const maxWidth = Math.max(1, (stage?.clientWidth || window.innerWidth) - 24);
+        const maxHeight = Math.max(1, (stage?.clientHeight || window.innerHeight * 0.7) - 24);
+        const scale = Math.min(maxWidth / vp.width, maxHeight / vp.height);
+        if (pageElement) {
+          pageElement.style.width = `${Math.round(vp.width * scale)}px`;
+          pageElement.style.height = `${Math.round(vp.height * scale)}px`;
+          pageElement.style.aspectRatio = `${vp.width} / ${vp.height}`;
+        }
+      } catch (err) {
+        // Fallback keeps default responsive sizing
+      }
+    }
+
+    async function renderPage() {
+      if (!pdfFrame || totalPages === 0) return;
+      if (loading) loading.style.display = 'grid';
+      try {
         let pageOffset = 0;
         let targetPart = 0;
         for (; targetPart < partPageCounts.length; targetPart++) {
@@ -85,35 +121,13 @@
         }
 
         if (targetPart >= readerParts.length) throw new Error('Page is outside the book.');
-        if (currentPartIndex !== targetPart) {
-          if (currentPdf) await currentPdf.destroy();
-          currentPdf = await pdfjsLib.getDocument({
-            url: readerParts[targetPart],
-            withCredentials: false
-          }).promise;
-          currentPartIndex = targetPart;
-        }
+        const pageInPart = currentPage - pageOffset;
 
-        const page = await currentPdf.getPage(currentPage - pageOffset);
-        const baseViewport = page.getViewport({ scale: 1 });
-        const stage = document.getElementById('book-stage');
-        // Fit every PDF page within the reader, preserving its native orientation.
-        const maxWidth = Math.max(1, (stage?.clientWidth || window.innerWidth) - 24);
-        const maxHeight = Math.max(1, (stage?.clientHeight || window.innerHeight * 0.7) - 24);
-        const displayScale = Math.min(maxWidth / baseViewport.width, maxHeight / baseViewport.height);
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: Math.max(displayScale * pixelRatio, 0.1) });
+        await fitPageOrientation(pageInPart, targetPart);
 
-        if (pageElement) {
-          pageElement.style.width = `${Math.round(baseViewport.width * displayScale)}px`;
-          pageElement.style.height = `${Math.round(baseViewport.height * displayScale)}px`;
-          pageElement.style.aspectRatio = `${baseViewport.width} / ${baseViewport.height}`;
-        }
-
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        if (loading) loading.style.display = 'none';
+        // Hide browser PDF download/print toolbar & nav panes while preserving 100% accurate Arabic fonts.
+        const nextSrc = `${readerParts[targetPart]}#page=${pageInPart}&toolbar=0&navpanes=0&scrollbar=0&view=Fit`;
+        pdfFrame.src = nextSrc;
         if (pageInfo) pageInfo.textContent = `${currentPage} / ${totalPages}`;
       } catch (error) {
         console.error('تعذر عرض صفحة من الكتاب:', error);
@@ -133,7 +147,7 @@
       }
       try {
         const pdfjsLib = await loadPdfJs();
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.js`;
         if (currentPdf) await currentPdf.destroy();
         currentPdf = null;
         currentPartIndex = -1;
@@ -145,10 +159,7 @@
             savedPageCounts.every(count => Number.isInteger(count) && count > 0)) {
           partPageCounts = savedPageCounts;
           totalPages = partPageCounts.reduce((sum, count) => sum + count, 0);
-          currentPdf = await pdfjsLib.getDocument({
-            url: readerParts[0],
-            withCredentials: false
-          }).promise;
+          currentPdf = await pdfjsLib.getDocument(buildPdfJsOptions(readerParts[0])).promise;
           currentPartIndex = 0;
           if (currentPdf.numPages !== partPageCounts[0]) {
             partPageCounts[0] = currentPdf.numPages;
@@ -158,10 +169,7 @@
           partPageCounts = [];
           totalPages = 0;
           for (let index = 0; index < readerParts.length; index++) {
-            const partPdf = await pdfjsLib.getDocument({
-              url: readerParts[index],
-              withCredentials: false
-            }).promise;
+            const partPdf = await pdfjsLib.getDocument(buildPdfJsOptions(readerParts[index])).promise;
             partPageCounts.push(partPdf.numPages);
             totalPages += partPdf.numPages;
             if (index === 0) {
@@ -189,12 +197,7 @@
       currentPdf = null;
       currentPartIndex = -1;
       totalPages = 0;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        ctx?.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.width = 0;
-        canvas.height = 0;
-      }
+      if (pdfFrame) pdfFrame.src = 'about:blank';
     }
 
     grid.addEventListener('click', (event) => {
@@ -239,10 +242,19 @@
       if ((event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === 's' || event.key.toLowerCase() === 'p')) {
         event.preventDefault();
       }
+      if (event.key === 'ArrowLeft') document.getElementById('book-next')?.click();
+      if (event.key === 'ArrowRight') document.getElementById('book-prev')?.click();
     });
 
+    // Block right-click & drag on the entire reader modal and protective shield over the iframe
     modal?.addEventListener('contextmenu', event => event.preventDefault());
     modal?.addEventListener('dragstart', event => event.preventDefault());
+    shield?.addEventListener('contextmenu', event => event.preventDefault());
+    shield?.addEventListener('dragstart', event => event.preventDefault());
+
+    pdfFrame?.addEventListener('load', () => {
+      if (loading) loading.style.display = 'none';
+    });
 
     loadBooks();
   }

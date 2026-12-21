@@ -64,13 +64,33 @@
     });
 
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && navMenu?.classList.contains('open')) {
-        closeMobileNavigation();
-        mobileMenuButton?.focus();
+      if (event.key === 'Escape') {
+        document.querySelectorAll('.nav-dropdown[open]').forEach(dropdown => dropdown.removeAttribute('open'));
+        if (navMenu?.classList.contains('open')) {
+          closeMobileNavigation();
+          mobileMenuButton?.focus();
+        }
       }
     });
 
+    // Close open nav dropdowns on outside click and keep only one open at a time
+    const navDropdowns = document.querySelectorAll('.nav-dropdown');
+    navDropdowns.forEach(dropdown => {
+      dropdown.addEventListener('toggle', () => {
+        if (!dropdown.open) return;
+        navDropdowns.forEach(other => {
+          if (other !== dropdown) other.removeAttribute('open');
+        });
+      });
+    });
+
     document.addEventListener('click', event => {
+      navDropdowns.forEach(dropdown => {
+        if (dropdown.open && !dropdown.contains(event.target)) {
+          dropdown.removeAttribute('open');
+        }
+      });
+
       if (!navMenu?.classList.contains('open')) return;
       const path = event.composedPath();
       if (!navMenu.contains(event.target) && !path.includes(mobileMenuButton)) {

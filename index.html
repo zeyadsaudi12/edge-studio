@@ -9,14 +9,18 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/img/logo-blue.png">
 
+  <!-- Performance preconnects -->
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <script src="assets/js/site-ui.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-  <!-- Custom Stylesheet -->
+  <!-- Custom Stylesheets -->
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/store.css">
 </head>
 <body>
 
@@ -44,11 +48,11 @@
             <span class="nav-dropdown-label">تصفح حسب النوع</span>
             <a href="/portfolio?cat=posts">بوستات</a>
             <a href="/portfolio?cat=covers">أغلفة</a>
+            <a href="/portfolio?cat=frames">إطارات</a>
             <a href="/portfolio?cat=profiles">بروفايلات</a>
+            <a href="/portfolio?cat=thum">ثمنيل Thum</a>
             <a href="/portfolio?cat=certificates">شهادات تقدير</a>
-            <a href="#packaging">باكدجنج وتغليف (Packaging)</a>
-            <a href="/portfolio?cat=social">سوشيال ميديا</a>
-            <a href="/portfolio?cat=print">مطبوعات وتغليف</a>
+            <a href="/portfolio?cat=packaging">باكدجنج وتغليف</a>
             <a href="/portfolio?cat=branding">هوية بصرية</a>
           </div>
         </details>
@@ -899,10 +903,14 @@
     </div>
   </footer>
 
-  <!-- Scripts -->
-  <script src="assets/data/portfolio.js"></script>
-  <script src="assets/data/pricing.js"></script>
-  <script src="assets/js/app.js"></script>
+  <!-- Modular Store Scripts (Deferred for faster rendering) -->
+  <script src="assets/js/shared/config.js" defer></script>
+  <script src="assets/js/shared/lightbox.js" defer></script>
+  <script src="assets/js/store/portfolio.js" defer></script>
+  <script src="assets/js/store/pricing.js" defer></script>
+  <script src="assets/js/store/order-wizard.js" defer></script>
+  <script src="assets/js/store/books.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
 </body>
 </html>
 

@@ -28,6 +28,8 @@ const Package = require('./models/Package');
 const Setting = require('./models/Setting');
 const Book = require('./models/Book');
 const { requireAdmin } = require('./middleware/auth');
+const { validImageReference } = require('./utils/media');
+const { createProjectsRouter } = require('./routes/projects');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,8 +57,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve only public assets and explicitly routed pages.
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
+// Serve only public assets with sensible caching headers.
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  maxAge: isProduction ? '7d' : 0,
+  etag: true
+}));
 
 // توجيه المسارات النظيفة (بدون .html)
 app.get('/', (req, res) => {
@@ -205,12 +210,6 @@ function cleanOrderDetails(value) {
     typeof item === 'string' ? cleanText(item, 1000) :
       (typeof item === 'number' || typeof item === 'boolean' ? item : '')
   ]).filter(([key]) => key));
-}
-
-function validImageReference(value) {
-  if (typeof value !== 'string') return false;
-  if (/^https:\/\/[^\s]+$/i.test(value)) return true;
-  return /^\/?assets\/[a-zA-Z0-9._/-]+$/.test(value) && !value.split('/').includes('..');
 }
 
 function createCloudinaryPdfDownloadUrl(assetUrl) {
@@ -567,172 +566,16 @@ app.get('/api/stats', requireAdmin, requireDatabase, async (req, res) => {
 });
 
 /* ==========================================================================
-   مسارات المشاريع (Portfolio Projects API)
+   مسارات المشاريع (Portfolio Projects API) - Optimized Router
    ========================================================================== */
-
-app.post('/api/uploads/cloudinary-signature', requireAdmin, rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 60,
-  message: 'تجاوزت الحد المسموح لرفع الصور. حاول لاحقاً.'
-}), (req, res) => {
-  const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
-  if (!cloudName || !apiKey || !apiSecret) {
-    return res.status(503).json({
-      success: false,
-      message: 'رفع الصور السحابي غير مهيأ. أضف إعدادات Cloudinary إلى متغيرات البيئة.'
-    });
-  }
-
-  const timestamp = Math.floor(Date.now() / 1000);
-  const folder = 'edge-studio/projects';
-  const signature = crypto
-    .createHash('sha1')
-    .update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`)
-    .digest('hex');
-  res.json({ success: true, cloudName, apiKey, timestamp, folder, signature });
-});
-
-const VALID_PROJECT_CATEGORIES = [
-  'posts', 'covers', 'frames', 'profiles', 'thum',
-  'certificates', 'packaging', 'social', 'print', 'branding'
-];
-
-function normalizeProjectGallery(galleryInput, coverImage) {
-  const candidates = Array.isArray(galleryInput)
-    ? galleryInput.slice(0, 20).filter(validImageReference)
-    : [];
-  const primary = validImageReference(coverImage) ? coverImage : candidates[0];
-  if (!primary) return [];
-  const unique = [];
-  const seen = new Set();
-  for (const item of [primary, ...candidates]) {
-    if (!seen.has(item)) {
-      seen.add(item);
-      unique.push(item);
-    }
-  }
-  return unique.slice(0, 20);
-}
-
-// 1. جلب المشاريع المضافة (مفتوح للجميع)
-app.get('/api/projects', async (req, res) => {
-  try {
-    if (!isDbConnected) {
-      return res.json({ success: true, projects: [] });
-    }
-    const projects = await Project.find().sort({ createdAt: -1 });
-    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
-    res.json({ success: true, projects });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// 2. إضافة مشروع جديد (محمي للأدمن)
-app.post('/api/projects', requireAdmin, requireDatabase, async (req, res) => {
-  try {
-    const data = req.body || {};
-    const gallery = normalizeProjectGallery(data.gallery, data.image);
-    const primaryImage = gallery[0];
-    if (!cleanText(data.title, 160) || !primaryImage) {
-      return res.status(400).json({ success: false, message: 'اسم المشروع ورابط صورة صالح مطلوبان.' });
-    }
-    if (data.showInHome !== undefined && typeof data.showInHome !== 'boolean') {
-      return res.status(400).json({ success: false, message: 'قيمة عرض المشروع غير صالحة.' });
-    }
-
-    const newProj = new Project({
-      projectId: `proj-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
-      title: cleanText(data.title, 160),
-      category: VALID_PROJECT_CATEGORIES.includes(data.category) ? data.category : 'social',
-      categoryName: cleanText(data.categoryName, 100) || 'تصميم إبداعي',
-      client: cleanText(data.client, 120) || 'عميل EDGE',
-      year: cleanText(data.year, 4) || new Date().getFullYear().toString(),
-      image: primaryImage,
-      gallery,
-      description: cleanText(data.description, 2000),
-      tags: Array.isArray(data.tags) ? data.tags.slice(0, 20).map(tag => cleanText(tag, 50)).filter(Boolean) : [],
-      features: Array.isArray(data.features) ? data.features.slice(0, 20).map(feature => cleanText(feature, 200)).filter(Boolean) : [],
-      showInHome: data.showInHome !== false,
-      isCustom: true
-    });
-
-    await newProj.save();
-    res.status(201).json({ success: true, message: 'تم حفظ المشروع في قاعدة البيانات بنجاح.', project: newProj });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// 3. تعديل مشروع قائم (محمي للأدمن)
-app.put('/api/projects/:id', requireAdmin, requireDatabase, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const input = req.body || {};
-    const allowedFields = ['title', 'category', 'categoryName', 'client', 'year', 'image', 'gallery', 'description', 'tags', 'features', 'showInHome'];
-    const data = {};
-    for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(input, field)) data[field] = input[field];
-    }
-    if (data.title !== undefined) data.title = cleanText(data.title, 160);
-    if (data.category !== undefined && !VALID_PROJECT_CATEGORIES.includes(data.category)) {
-      return res.status(400).json({ success: false, message: 'تصنيف المشروع غير صالح.' });
-    }
-    if (data.image !== undefined && !validImageReference(data.image)) {
-      return res.status(400).json({ success: false, message: 'يجب استخدام رابط صورة HTTPS أو صورة من مجلد assets.' });
-    }
-    if (data.gallery !== undefined) {
-      if (!Array.isArray(data.gallery)) {
-        return res.status(400).json({ success: false, message: 'قائمة صور المشروع غير صالحة.' });
-      }
-      const normalizedGallery = normalizeProjectGallery(data.gallery, data.image || data.gallery[0]);
-      if (normalizedGallery.length === 0) {
-        return res.status(400).json({ success: false, message: 'يجب أن يحتوي المشروع على صورة صالحة واحدة على الأقل.' });
-      }
-      data.gallery = normalizedGallery;
-      if (!data.image) {
-        data.image = normalizedGallery[0];
-      }
-    }
-    if (data.categoryName !== undefined) data.categoryName = cleanText(data.categoryName, 100);
-    if (data.client !== undefined) data.client = cleanText(data.client, 120);
-    if (data.year !== undefined) data.year = cleanText(data.year, 4);
-    if (data.description !== undefined) data.description = cleanText(data.description, 2000);
-    for (const field of ['tags', 'features']) {
-      if (data[field] !== undefined) {
-        if (!Array.isArray(data[field])) return res.status(400).json({ success: false, message: 'قائمة بيانات المشروع غير صالحة.' });
-        data[field] = data[field].slice(0, 20).map(value => cleanText(value, field === 'tags' ? 50 : 200)).filter(Boolean);
-      }
-    }
-    if (data.showInHome !== undefined && typeof data.showInHome !== 'boolean') {
-      return res.status(400).json({ success: false, message: 'قيمة عرض المشروع غير صالحة.' });
-    }
-
-    const updated = await Project.findOneAndUpdate(
-      { $or: [{ projectId: id }, ...(mongoose.isValidObjectId(id) ? [{ _id: id }] : [])] },
-      { $set: data },
-      { new: true, runValidators: true }
-    );
-    if (!updated) return res.status(404).json({ success: false, message: 'المشروع غير موجود.' });
-    res.json({ success: true, message: 'تم تحديث المشروع بنجاح.', project: updated });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// 4. حذف مشروع (محمي للأدمن)
-app.delete('/api/projects/:id', requireAdmin, requireDatabase, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const deleted = await Project.findOneAndDelete({
-      $or: [{ projectId: id }, ...(mongoose.isValidObjectId(id) ? [{ _id: id }] : [])]
-    });
-    if (!deleted) return res.status(404).json({ success: false, message: 'المشروع غير موجود.' });
-    res.json({ success: true, message: 'تم حذف المشروع بنجاح.' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+app.use('/api', createProjectsRouter({
+  requireAdmin,
+  requireDatabase,
+  rateLimit,
+  cleanText,
+  escapeRegex,
+  isDatabaseConnected: () => isDbConnected
+}));
 
 /* ==========================================================================
    مسارات مكتبة الكتب (Protected PDF Viewer API)

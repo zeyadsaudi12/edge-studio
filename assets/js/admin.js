@@ -13,10 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function safeImageSource(value) {
     if (typeof value !== 'string') return '';
-    if (/^https:\/\/[^\s]+$/i.test(value) || (/^\/?assets\/[a-zA-Z0-9._/-]+$/.test(value) && !value.split('/').includes('..'))) {
+    if (/^https:\/\/[^\s]+$/i.test(value)) return escapeHtml(value);
+    if (/^\/api\/projects\/[a-zA-Z0-9_%-]+\/media\/\d+$/.test(value)) return escapeHtml(value);
+    if (/^\/?assets\/[a-zA-Z0-9._/-]+$/.test(value) && !value.split('/').includes('..')) {
       return escapeHtml(value);
     }
-    if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value)) return escapeHtml(value);
+    if (/^data:image\/(?:jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)) return escapeHtml(value);
     return '';
   }
 
@@ -538,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
           client: p.client,
           year: p.year,
           image: p.image,
+          thumbImage: p.thumbImage || p.image,
           gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (p.image ? [p.image] : []),
           description: p.description || '',
           tags: p.tags || [],
@@ -1292,7 +1295,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div class="admin-project-img-wrap">
-          <img src="${safeImageSource(galleryList[0] || proj.image)}" alt="${escapeHtml(proj.title)}" class="admin-project-img">
+          <img src="${safeImageSource(proj.thumbImage || galleryList[0] || proj.image)}" alt="${escapeHtml(proj.title)}" class="admin-project-img" loading="lazy" decoding="async">
           ${galleryList.length > 1 ? `<span class="admin-project-gallery-badge"><i class="fa-regular fa-images"></i> ${galleryList.length} صور</span>` : ''}
         </div>
         <div class="admin-project-body">

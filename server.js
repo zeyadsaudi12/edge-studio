@@ -648,7 +648,7 @@ async function serveBookPdf(req, res, partIndex) {
     const responseHeaders = {
       'Content-Type': 'application/pdf',
       'Content-Disposition': 'inline',
-      'Cache-Control': 'private, no-store',
+      'Cache-Control': 'private, max-age=3600',
       'X-Content-Type-Options': 'nosniff'
     };
     const acceptRanges = pdfResponse.headers.get('accept-ranges');

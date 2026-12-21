@@ -47,10 +47,29 @@
 
     let currentPdf = null;
     let currentPartIndex = -1;
+    let currentFrameBaseUrl = '';
+    let loadingFallbackTimer = null;
     let currentPage = 1;
     let totalPages = 0;
     let readerParts = [];
     let partPageCounts = [];
+
+    function hideLoading() {
+      if (loadingFallbackTimer) {
+        clearTimeout(loadingFallbackTimer);
+        loadingFallbackTimer = null;
+      }
+      if (loading) loading.style.display = 'none';
+    }
+
+    function showLoading(message) {
+      if (!loading) return;
+      if (message) loading.textContent = message;
+      loading.style.display = 'grid';
+      if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer);
+      // Safety net for browsers that skip iframe `load` on inline PDFs
+      loadingFallbackTimer = setTimeout(hideLoading, 4000);
+    }
 
     async function loadBooks() {
       try {
@@ -111,7 +130,6 @@
 
     async function renderPage() {
       if (!pdfFrame || totalPages === 0) return;
-      if (loading) loading.style.display = 'grid';
       try {
         let pageOffset = 0;
         let targetPart = 0;
@@ -122,16 +140,31 @@
 
         if (targetPart >= readerParts.length) throw new Error('Page is outside the book.');
         const pageInPart = currentPage - pageOffset;
+        const baseUrl = readerParts[targetPart];
+        const isSamePart = baseUrl === currentFrameBaseUrl;
+        const nextSrc = `${baseUrl}#page=${pageInPart}&toolbar=0&navpanes=0&scrollbar=0&view=Fit`;
 
-        await fitPageOrientation(pageInPart, targetPart);
-
-        // Hide browser PDF download/print toolbar & nav panes while preserving 100% accurate Arabic fonts.
-        const nextSrc = `${readerParts[targetPart]}#page=${pageInPart}&toolbar=0&navpanes=0&scrollbar=0&view=Fit`;
-        pdfFrame.src = nextSrc;
         if (pageInfo) pageInfo.textContent = `${currentPage} / ${totalPages}`;
+
+        if (isSamePart) {
+          // Changing only #page= does NOT fire iframe `load` in Chrome/Edge.
+          // The PDF is already loaded, so keep it visible and jump directly.
+          hideLoading();
+          pdfFrame.src = nextSrc;
+          fitPageOrientation(pageInPart, targetPart);
+        } else {
+          currentFrameBaseUrl = baseUrl;
+          showLoading('جاري تجهيز الصفحة...');
+          pdfFrame.src = nextSrc;
+          fitPageOrientation(pageInPart, targetPart);
+        }
       } catch (error) {
         console.error('تعذر عرض صفحة من الكتاب:', error);
-        if (loading) loading.textContent = `تعذر عرض الصفحة: ${error.message || 'خطأ غير معروف'}`;
+        if (loading) {
+          if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer);
+          loading.style.display = 'grid';
+          loading.textContent = `تعذر عرض الصفحة: ${error.message || 'خطأ غير معروف'}`;
+        }
       }
     }
 
@@ -141,10 +174,8 @@
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
-      if (loading) {
-        loading.style.display = 'grid';
-        loading.textContent = 'جاري تجهيز الصفحات...';
-      }
+      currentFrameBaseUrl = '';
+      showLoading('جاري تجهيز الصفحات...');
       try {
         const pdfjsLib = await loadPdfJs();
         pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_BASE}/pdf.worker.min.js`;
@@ -159,12 +190,9 @@
             savedPageCounts.every(count => Number.isInteger(count) && count > 0)) {
           partPageCounts = savedPageCounts;
           totalPages = partPageCounts.reduce((sum, count) => sum + count, 0);
-          currentPdf = await pdfjsLib.getDocument(buildPdfJsOptions(readerParts[0])).promise;
-          currentPartIndex = 0;
-          if (currentPdf.numPages !== partPageCounts[0]) {
-            partPageCounts[0] = currentPdf.numPages;
-            totalPages = partPageCounts.reduce((sum, count) => sum + count, 0);
-          }
+          currentPage = 1;
+          // Open the iframe immediately without waiting for PDF.js to download a second copy.
+          await renderPage();
         } else {
           partPageCounts = [];
           totalPages = 0;
@@ -179,12 +207,16 @@
               await partPdf.destroy();
             }
           }
+          currentPage = 1;
+          await renderPage();
         }
-        currentPage = 1;
-        await renderPage();
       } catch (error) {
         console.error('تعذر فتح الكتاب:', error);
-        if (loading) loading.textContent = `تعذر فتح الكتاب: ${error.message || 'خطأ غير معروف'}`;
+        if (loading) {
+          if (loadingFallbackTimer) clearTimeout(loadingFallbackTimer);
+          loading.style.display = 'grid';
+          loading.textContent = `تعذر فتح الكتاب: ${error.message || 'خطأ غير معروف'}`;
+        }
       }
     }
 
@@ -193,9 +225,11 @@
       modal.classList.remove('active');
       modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      hideLoading();
       if (currentPdf) await currentPdf.destroy();
       currentPdf = null;
       currentPartIndex = -1;
+      currentFrameBaseUrl = '';
       totalPages = 0;
       if (pdfFrame) pdfFrame.src = 'about:blank';
     }
@@ -219,7 +253,7 @@
     });
 
     document.getElementById('book-prev')?.addEventListener('click', async () => {
-      if (!currentPdf || currentPage <= 1) return;
+      if (totalPages === 0 || currentPage <= 1) return;
       pageElement?.classList.remove('turn-next');
       pageElement?.classList.add('turn-prev');
       setTimeout(() => pageElement?.classList.remove('turn-prev'), 350);
@@ -228,7 +262,7 @@
     });
 
     document.getElementById('book-next')?.addEventListener('click', async () => {
-      if (!currentPdf || currentPage >= totalPages) return;
+      if (totalPages === 0 || currentPage >= totalPages) return;
       pageElement?.classList.remove('turn-prev');
       pageElement?.classList.add('turn-next');
       setTimeout(() => pageElement?.classList.remove('turn-next'), 350);
@@ -252,9 +286,7 @@
     shield?.addEventListener('contextmenu', event => event.preventDefault());
     shield?.addEventListener('dragstart', event => event.preventDefault());
 
-    pdfFrame?.addEventListener('load', () => {
-      if (loading) loading.style.display = 'none';
-    });
+    pdfFrame?.addEventListener('load', hideLoading);
 
     loadBooks();
   }

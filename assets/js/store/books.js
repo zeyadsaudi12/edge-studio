@@ -38,7 +38,7 @@
     const grid = document.getElementById('books-grid');
     const modal = document.getElementById('book-reader-modal');
     const titleElement = document.getElementById('book-reader-title');
-    const pdfFrame = document.getElementById('book-pdf-frame');
+    let pdfFrame = document.getElementById('book-pdf-frame');
     const shield = document.getElementById('book-page-shield');
     const loading = document.getElementById('book-loading');
     const pageElement = document.getElementById('book-current-page');
@@ -146,18 +146,28 @@
 
         if (pageInfo) pageInfo.textContent = `${currentPage} / ${totalPages}`;
 
+        // Chromium's built-in PDF viewer ignores #page= updates on an existing iframe.
+        // Replacing the iframe forces a reliable jump to the requested page,
+        // and serves instantly from private browser cache (max-age=3600).
+        const nextFrame = document.createElement('iframe');
+        nextFrame.id = 'book-pdf-frame';
+        nextFrame.title = 'صفحة الكتاب';
+        nextFrame.loading = 'eager';
+        nextFrame.src = nextSrc;
+
         if (isSamePart) {
-          // Changing only #page= does NOT fire iframe `load` in Chrome/Edge.
-          // The PDF is already loaded, so keep it visible and jump directly.
           hideLoading();
-          pdfFrame.src = nextSrc;
-          fitPageOrientation(pageInPart, targetPart);
+          pdfFrame.replaceWith(nextFrame);
+          pdfFrame = nextFrame;
+          pdfFrame.addEventListener('load', hideLoading, { once: true });
         } else {
           currentFrameBaseUrl = baseUrl;
           showLoading('جاري تجهيز الصفحة...');
-          pdfFrame.src = nextSrc;
-          fitPageOrientation(pageInPart, targetPart);
+          nextFrame.addEventListener('load', hideLoading, { once: true });
+          pdfFrame.replaceWith(nextFrame);
+          pdfFrame = nextFrame;
         }
+        fitPageOrientation(pageInPart, targetPart);
       } catch (error) {
         console.error('تعذر عرض صفحة من الكتاب:', error);
         if (loading) {

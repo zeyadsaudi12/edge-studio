@@ -220,9 +220,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
+      const target = link.getAttribute('data-view');
+      if (!target) {
+        closeMobileSidebar();
+        return;
+      }
       e.preventDefault();
       closeMobileSidebar();
-      const target = link.getAttribute('data-view');
       const title = link.getAttribute('data-title') || link.textContent.trim();
       const pkgFilter = link.getAttribute('data-pkg-filter');
       switchView(target, title, { pkgFilter });
@@ -700,8 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const catNames = {
       social: 'سوشيال ميديا',
-      print: 'مطبوعات وتغليف',
-      branding: 'هوية بصرية'
+      print: 'مطبوعات'
     };
 
     const newOrder = {
@@ -1807,8 +1810,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const catNames = {
       social: 'سوشيال ميديا',
-      print: 'مطبوعات وتغليف',
-      branding: 'هوية بصرية'
+      print: 'مطبوعات'
     };
 
     const payload = {

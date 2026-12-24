@@ -12,6 +12,7 @@
   
   <!-- Custom Admin Stylesheet -->
   <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin-polish.css">
 
   <!-- حماية فورية للوحة الإدارة: التحقق من وجود جلسة دخول مصرح بها -->
   <script>
@@ -317,21 +318,42 @@
              ========================================== -->
         <section class="view-section" id="view-projects">
           
+          <!-- شريط وصول سريع للمشاريع والرفع -->
+          <div class="admin-quick-bar">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--edge-cyan-glow);"></i>
+              <strong style="font-size:0.95rem;">إدارة سريعة للمعرض</strong>
+            </div>
+            <div class="admin-quick-bar-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-jump-upload-project">
+                <i class="fa-solid fa-plus"></i> رفع مشروع جديد
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-jump-uploaded-projects">
+                <i class="fa-solid fa-images"></i> تصفح المحتوى المرفوع
+              </button>
+            </div>
+          </div>
+
           <!-- بطاقة إضافة مشروع جديد -->
-          <div style="background:var(--bg-card); border:1px solid var(--border-active); border-radius:16px; padding:2rem; margin-bottom:2.5rem; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
-            <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1.5rem;">
-              <i class="fa-solid fa-cloud-arrow-up fa-2x" style="color:var(--edge-cyan-glow);"></i>
-              <div>
-                <h3 style="font-size:1.35rem; margin:0;">إضافة ونشر مشروع جديد في معرض الأعمال</h3>
-                <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">املأ بيانات المشروع ليعرض فوراً للزوار في الصفحة الرئيسية</p>
+          <div class="admin-upload-card" id="admin-upload-card">
+            <div class="admin-upload-card-header">
+              <div style="display:flex; align-items:center; gap:0.85rem;">
+                <span class="admin-upload-icon-box"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                <div>
+                  <h3 style="font-size:1.25rem; margin:0;">إضافة ونشر مشروع جديد في معرض الأعمال</h3>
+                  <p style="color:var(--text-muted); font-size:0.85rem; margin:0.15rem 0 0;">املأ بيانات المشروع ليعرض فوراً للزوار في الصفحة الرئيسية والمعرض</p>
+                </div>
               </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-upload-card">
+                <i class="fa-solid fa-chevron-up"></i> إخفاء النموذج
+              </button>
             </div>
 
             <form id="add-project-form">
               <div class="form-grid-2">
                 <div class="form-group">
                   <label class="form-label">عنوان المشروع *</label>
-                  <input type="text" id="proj-title" class="form-input" placeholder="مثال: هوية براند كافيه لا فيتا" required>
+                  <input type="text" id="proj-title" class="form-input" placeholder="مثال: بوست إعلاني لكورس مراجعة" required>
                 </div>
 
                 <div class="form-group">
@@ -365,7 +387,7 @@
 
                 <div class="form-group">
                   <label class="form-label">رفع صورة أو صور متعددة للمشروع:</label>
-                  <label for="proj-img-file" class="btn btn-outline" style="width:100%; cursor:pointer; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                  <label for="proj-img-file" class="btn btn-outline admin-file-drop-label" style="text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
                     <i class="fa-solid fa-cloud-arrow-up"></i> <span id="proj-img-preview-label">اختر صورة أو صوراً متعددة</span>
                   </label>
                   <input type="file" id="proj-img-file" accept="image/*" multiple style="display:none;">
@@ -396,12 +418,12 @@
 
                 <div class="form-group full">
                   <label class="form-label">وصف المشروع أو تفاصيل التنفيذ (اختياري):</label>
-                  <input type="text" id="proj-description" class="form-input" placeholder="مثال: تصميم علبة كرتون مقوى + كيس مطبوع + ستيكر بمقاسات الطباعة">
+                  <input type="text" id="proj-description" class="form-input" placeholder="مثال: تصميم بوست سوشيال ميديا بمقاس مربع 1:1 جاهز للنشر">
                 </div>
 
                 <div class="form-group full">
                   <label class="form-label">الكلمات المفتاحية والتاجات (مفصولة بفواصل):</label>
-                  <input type="text" id="proj-tags" class="form-input" placeholder="مثال: باكديجنج, تغليف منتجات, علب, تصميم شعار">
+                  <input type="text" id="proj-tags" class="form-input" placeholder="مثال: بوستات, أغلفة, سوشيال ميديا, مطبوعات">
                 </div>
 
                 <div class="form-group full" style="display:flex; align-items:center; gap:0.6rem; background:rgba(255,255,255,0.03); padding:0.8rem 1rem; border-radius:10px; border:1px solid var(--border-subtle);">
@@ -433,19 +455,25 @@
             </form>
           </div>
 
-          <!-- شريط أقسام وتصنيفات المشاريع -->
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
-            <div style="display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;">
-              <h3 style="font-size:1.3rem; margin:0; color:var(--text-main);">
-                <i class="fa-solid fa-layer-group" style="color:var(--edge-cyan-glow);"></i> مشاريع المعرض مقسمة حسب التخصص
-              </h3>
-              <button class="btn btn-outline btn-sm" id="btn-sync-local-projects" title="مزامنة ونقل كل المشاريع المحفوظة حالياً إلى قاعدة البيانات السحابية">
-                <i class="fa-solid fa-cloud-arrow-up" style="color:var(--edge-cyan-glow);"></i> مزامنة المشاريع الموجودة إلى السحابة ☁️
-              </button>
+          <!-- شريط أقسام وتصنيفات وبحث المشاريع -->
+          <div class="admin-content-toolbar" id="admin-uploaded-list">
+            <div class="admin-toolbar-top">
+              <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <h3 style="font-size:1.2rem; margin:0; color:var(--text-main);">
+                  <i class="fa-solid fa-layer-group" style="color:var(--edge-cyan-glow);"></i> المحتوى المرفوع في المعرض
+                </h3>
+                <button class="btn btn-outline btn-sm" id="btn-sync-local-projects" title="مزامنة ونقل كل المشاريع المحفوظة حالياً إلى قاعدة البيانات السحابية">
+                  <i class="fa-solid fa-cloud-arrow-up" style="color:var(--edge-cyan-glow);"></i> مزامنة إلى السحابة
+                </button>
+              </div>
+              <div class="admin-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="admin-proj-search" class="admin-search-input" placeholder="ابحث باسم المشروع أو التاج..." aria-label="بحث في المشاريع">
+              </div>
             </div>
 
             <!-- أزرار الأقسام والتصنيفات -->
-            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <div class="admin-filter-pills">
               <button class="btn btn-primary btn-sm btn-proj-filter active" data-proj-cat="all">
                 جميع المشاريع (<span id="count-all-proj">0</span>)
               </button>
@@ -485,10 +513,16 @@
              القسم 4: مكتبة الكتب (Books View)
              ========================================== -->
         <section class="view-section" id="view-books">
-          <div style="background:var(--bg-card); border:1px solid var(--border-active); border-radius:16px; padding:2rem; margin-bottom:2.5rem;">
-            <h3 style="font-size:1.35rem; margin:0 0 1.5rem;">
-              <i class="fa-solid fa-book-open" style="color:var(--edge-cyan-glow);"></i> إضافة كتاب تفاعلي جديد
-            </h3>
+          <div class="admin-upload-card">
+            <div class="admin-upload-card-header">
+              <div style="display:flex; align-items:center; gap:0.85rem;">
+                <span class="admin-upload-icon-box"><i class="fa-solid fa-book-open"></i></span>
+                <div>
+                  <h3 style="font-size:1.25rem; margin:0;">إضافة كتاب تفاعلي جديد</h3>
+                  <p style="color:var(--text-muted); font-size:0.85rem; margin:0.15rem 0 0;">ارفع الغلاف وملف PDF ليظهر مباشرة في سلايدر الكتب</p>
+                </div>
+              </div>
+            </div>
             <form id="add-book-form">
               <div class="form-grid-2">
                 <div class="form-group">
@@ -862,12 +896,84 @@
     </div>
   </div>
 
+  <!-- شريط تنقل سفلي سريع للموبايل داخل لوحة الإدارة -->
+  <nav class="admin-mobile-nav" aria-label="تنقل الإدارة على الهاتف">
+    <button type="button" class="admin-mobile-nav-btn active" data-mobile-view="view-overview">
+      <i class="fa-solid fa-chart-pie"></i><span>إحصائيات</span>
+    </button>
+    <button type="button" class="admin-mobile-nav-btn" data-mobile-view="view-orders">
+      <i class="fa-solid fa-cart-flatbed-suitcase"></i><span>الطلبات</span>
+    </button>
+    <button type="button" class="admin-mobile-nav-btn" data-mobile-view="view-projects">
+      <i class="fa-solid fa-images"></i><span>المشاريع</span>
+    </button>
+    <button type="button" class="admin-mobile-nav-btn" data-mobile-view="view-books">
+      <i class="fa-solid fa-book-open"></i><span>الكتب</span>
+    </button>
+    <button type="button" class="admin-mobile-nav-btn" data-mobile-view="view-packages">
+      <i class="fa-solid fa-layer-group"></i><span>الباقات</span>
+    </button>
+  </nav>
+
   <!-- Scripts -->
   <script src="assets/data/portfolio.js"></script>
   <script src="assets/data/pricing.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="assets/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const uploadCard = document.getElementById('admin-upload-card');
+      const toggleBtn = document.getElementById('btn-toggle-upload-card');
+      const jumpUpload = document.getElementById('btn-jump-upload-project');
+      const jumpList = document.getElementById('btn-jump-uploaded-projects');
+      const searchInput = document.getElementById('admin-proj-search');
+      const mobileBtns = document.querySelectorAll('.admin-mobile-nav-btn');
+
+      toggleBtn?.addEventListener('click', () => {
+        const collapsed = uploadCard?.classList.toggle('is-collapsed');
+        toggleBtn.innerHTML = collapsed
+          ? '<i class="fa-solid fa-chevron-down"></i> إظهار نموذج الرفع'
+          : '<i class="fa-solid fa-chevron-up"></i> إخفاء النموذج';
+      });
+
+      jumpUpload?.addEventListener('click', () => {
+        uploadCard?.classList.remove('is-collapsed');
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="fa-solid fa-chevron-up"></i> إخفاء النموذج';
+        uploadCard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('proj-title')?.focus(), 350);
+      });
+
+      jumpList?.addEventListener('click', () => {
+        document.getElementById('admin-uploaded-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#admin-projects-grid > *');
+        cards.forEach(card => {
+          const text = (card.textContent || '').toLowerCase();
+          card.style.display = !q || text.includes(q) ? '' : 'none';
+        });
+      });
+
+      mobileBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const viewId = btn.getAttribute('data-mobile-view');
+          const sidebarTarget = document.querySelector(`.sidebar-link[data-view="${viewId}"]`);
+          sidebarTarget?.click();
+          mobileBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.querySelectorAll('.sidebar-link[data-view]').forEach(link => {
+        link.addEventListener('click', () => {
+          const viewId = link.getAttribute('data-view');
+          mobileBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-mobile-view') === viewId));
+        });
+      });
+    });
+  </script>
 </body>
 </html>
 

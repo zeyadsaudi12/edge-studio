@@ -1,0 +1,385 @@
+/* ==========================================================================
+   EDGE Studio - Admin Dashboard Modern Polish & Responsive UX Layer
+   Complements admin.css with cleaner hierarchy, easy upload access,
+   polished project/book cards, and mobile bottom navigation.
+   ========================================================================== */
+
+/* 1. Elevated Sidebar & Navigation */
+.admin-sidebar {
+  width: 264px;
+  box-shadow: 0 0 36px rgba(15, 23, 42, 0.05);
+}
+
+.sidebar-header {
+  padding: 1.25rem 1.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-nav {
+  padding: 0.9rem 0.75rem;
+  gap: 0.25rem;
+}
+
+.nav-category-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  padding: 0.85rem 0.75rem 0.3rem;
+}
+
+.sidebar-link {
+  border-radius: 12px;
+  padding: 0.68rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.sidebar-link:hover {
+  transform: translateX(-2px);
+}
+
+.sidebar-link.active {
+  background: linear-gradient(135deg, var(--edge-blue-vibrant), #0A58CA);
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(29, 95, 233, 0.28);
+}
+
+.sidebar-link.active i {
+  color: #FFFFFF !important;
+}
+
+.sidebar-link.active .badge-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+/* 2. Cleaner Sticky Topbar */
+.admin-topbar {
+  padding: 0.85rem 1.5rem;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.topbar-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.topbar-right {
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+/* 3. Spacious Body & Quick Access Bar */
+.admin-body {
+  padding: 1.5rem 1.65rem 3rem;
+  max-width: 1480px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.admin-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.35rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.admin-quick-bar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* 4. Modern Upload Panel (Projects & Books) */
+.admin-upload-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.5rem 1.65rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[data-theme="dark"] .admin-upload-card {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.admin-upload-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-upload-card.is-collapsed .admin-upload-card-header {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.admin-upload-card.is-collapsed form {
+  display: none;
+}
+
+.admin-upload-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 95, 233, 0.12);
+  color: var(--edge-blue-vibrant);
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .admin-upload-icon-box {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--edge-cyan-glow);
+}
+
+.admin-file-drop-label {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px dashed var(--border-active) !important;
+  background: rgba(29, 95, 233, 0.04) !important;
+  border-radius: 12px !important;
+  font-weight: 700;
+  color: var(--text-accent) !important;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.admin-file-drop-label:hover {
+  background: rgba(29, 95, 233, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+/* 5. Content Toolbar: Title + Live Search + Category Filter Pills */
+.admin-content-toolbar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+}
+
+.admin-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.admin-search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.admin-search-wrap i {
+  position: absolute;
+  inset-inline-start: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+  font-size: 0.88rem;
+}
+
+.admin-search-input {
+  width: 100%;
+  padding: 0.56rem 0.95rem 0.56rem 2.3rem;
+  padding-inline-start: 2.35rem;
+  padding-inline-end: 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-search-input:focus {
+  border-color: var(--edge-blue-vibrant);
+  box-shadow: 0 0 0 3px rgba(29, 95, 233, 0.15);
+}
+
+.admin-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-proj-filter {
+  border-radius: 999px !important;
+  padding: 0.44rem 0.9rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-proj-filter.active {
+  background: linear-gradient(135deg, var(--edge-blue-vibrant), #0A58CA) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(29, 95, 233, 0.28);
+}
+
+/* 6. Crisp Uploaded Projects & Books Grid */
+.admin-projects-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)) !important;
+  gap: 1.15rem !important;
+}
+
+.admin-projects-grid > * {
+  border-radius: 16px !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-projects-grid > *:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-active) !important;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="dark"] .admin-projects-grid > *:hover {
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* 7. Mobile Responsive Admin & Bottom Dock */
+.admin-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .admin-topbar {
+    padding: 0.7rem 0.9rem;
+  }
+
+  .topbar-title {
+    font-size: 1rem;
+  }
+
+  .admin-body {
+    padding: 1rem 0.85rem calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .admin-upload-card {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-projects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    gap: 0.85rem !important;
+  }
+
+  .admin-search-wrap {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .admin-filter-pills {
+    gap: 0.4rem;
+  }
+
+  .btn-proj-filter {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.76rem !important;
+    padding: 0.42rem 0.65rem !important;
+  }
+
+  /* Bottom quick-nav dock on phones */
+  .admin-mobile-nav {
+    position: fixed;
+    inset-inline: 0.55rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 0.34rem 0.25rem;
+    border-radius: 20px;
+    background: var(--bg-topbar);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  html[data-theme="dark"] .admin-mobile-nav {
+    background: rgba(7, 15, 32, 0.92);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .admin-mobile-nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.66rem;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.16rem;
+    padding: 0.36rem 0.1rem;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .admin-mobile-nav-btn i {
+    font-size: 1rem;
+  }
+
+  .admin-mobile-nav-btn.active {
+    color: var(--edge-blue-vibrant);
+    background: rgba(29, 95, 233, 0.12);
+  }
+
+  html[data-theme="dark"] .admin-mobile-nav-btn.active {
+    color: var(--edge-cyan-glow);
+    background: rgba(34, 211, 238, 0.14);
+  }
+}

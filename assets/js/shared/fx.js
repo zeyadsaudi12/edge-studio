@@ -173,18 +173,27 @@
       }
     });
 
-    // Update subtle edge-fade state and button visibility
+    // Update edge-fade state and button visibility
     function refresh() {
-      const hasOverflow = track.scrollWidth > track.clientWidth + 10;
+      const hasOverflow = track.scrollWidth > track.clientWidth + 6;
       const isGrid = track.classList.contains('is-grid-mode');
       shell.classList.toggle('has-overflow', hasOverflow && !isGrid);
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(refresh);
+      ro.observe(track);
     }
 
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(refresh, 150);
+      resizeTimer = setTimeout(refresh, 120);
     }, { passive: true });
+
+    // Initial check after layout settles
+    requestAnimationFrame(refresh);
+    setTimeout(refresh, 400);
 
     return { refresh, track };
   }

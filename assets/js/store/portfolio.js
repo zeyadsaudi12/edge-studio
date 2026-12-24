@@ -4,16 +4,21 @@
  */
 (() => {
   const { CATEGORY_TITLE_MAP, createSkeletonCards, createPortfolioCard } = window.EdgeConfig;
-  const PAGE_SIZE = 9;
+  const PAGE_SIZE = 12;
 
   function initStorePortfolio() {
     const portfolioContainer = document.getElementById('portfolio-grid');
     const packagingContainer = document.getElementById('packaging-grid');
+    const portfolioShell = document.getElementById('portfolio-slider-shell');
+    const packagingShell = document.getElementById('packaging-slider-shell');
     const portfolioTabs = document.querySelectorAll('.portfolio-tabs .tab-btn');
     const showingInfo = document.getElementById('portfolio-showing-info');
     const btnViewAll = document.getElementById('btn-view-all-gallery');
 
     if (!portfolioContainer && !packagingContainer) return;
+
+    const portfolioSlider = window.EdgeFX?.bindSlider(portfolioShell);
+    const packagingSlider = window.EdgeFX?.bindSlider(packagingShell);
 
     let currentCategory = 'all';
     let showAllMode = false;
@@ -80,7 +85,10 @@
       if (reset) {
         currentPage = 1;
         renderedItems = [];
+        portfolioContainer.classList.toggle('is-grid-mode', showAllMode);
         portfolioContainer.innerHTML = createSkeletonCards(6);
+        portfolioContainer.scrollTo({ left: 0, behavior: 'auto' });
+        portfolioSlider?.refresh();
       }
 
       const params = new URLSearchParams();
@@ -124,6 +132,7 @@
           fragment.appendChild(createPortfolioCard(item, startIdx + i, openItem));
         });
         portfolioContainer.appendChild(fragment);
+        requestAnimationFrame(() => portfolioSlider?.refresh());
 
         if (showingInfo) {
           const total = data.total ?? renderedItems.length;
@@ -155,7 +164,7 @@
       if (!packagingContainer) return;
       packagingContainer.innerHTML = createSkeletonCards(3);
       try {
-        const res = await fetch('/api/projects?category=packaging&page=1&limit=6&counts=false');
+        const res = await fetch('/api/projects?category=packaging&page=1&limit=12&counts=false');
         const data = await res.json();
         const items = data.success && Array.isArray(data.projects) ? data.projects : [];
         packagingContainer.innerHTML = '';
@@ -167,6 +176,7 @@
               <p>سيتم عرض مشاريع الباكديجنج وتغليف المنتجات هنا فور إضافتها من لوحة التحكم.</p>
             </div>
           `;
+          packagingSlider?.refresh();
           return;
         }
 
@@ -175,6 +185,7 @@
           fragment.appendChild(createPortfolioCard(item, index, openItem));
         });
         packagingContainer.appendChild(fragment);
+        requestAnimationFrame(() => packagingSlider?.refresh());
       } catch (err) {
         packagingContainer.innerHTML = `
           <div class="portfolio-empty-state">

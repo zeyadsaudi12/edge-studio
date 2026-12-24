@@ -15,11 +15,29 @@
 </head>
 <body>
 
-  <!-- تأثيرات الإضاءة الخلفية -->
-  <div class="bg-ambient-glow">
+  <!-- تأثيرات الإضاءة والأمواج الانسيابية والعناصر الـ 3D وحركة الماوس -->
+  <div class="bg-ambient-glow" aria-hidden="true">
+    <div class="edge-bg-grid"></div>
     <div class="ambient-blob blob-1"></div>
     <div class="ambient-blob blob-2"></div>
     <div class="ambient-blob blob-3"></div>
+    <div class="edge-mouse-glow" id="edge-mouse-glow"></div>
+
+    <div class="edge-3d-stage">
+      <div class="edge-3d-anchor anchor-1" data-parallax-depth="30">
+        <div class="edge-3d-cube">
+          <span class="cube-face front"></span>
+          <span class="cube-face back"></span>
+          <span class="cube-face right"></span>
+          <span class="cube-face left"></span>
+          <span class="cube-face top"></span>
+          <span class="cube-face bottom"></span>
+        </div>
+      </div>
+      <div class="edge-3d-anchor anchor-3" data-parallax-depth="20">
+        <div class="edge-3d-prism"></div>
+      </div>
+    </div>
   </div>
 
   <!-- الهيدر العلوي الموحد -->
@@ -158,6 +176,7 @@
 
   <!-- Modular Shared Scripts -->
   <script src="assets/js/shared/config.js" defer></script>
+  <script src="assets/js/shared/fx.js" defer></script>
   <script src="assets/js/shared/lightbox.js" defer></script>
   <script src="assets/js/portfolio-page.js" defer></script>
 </body>

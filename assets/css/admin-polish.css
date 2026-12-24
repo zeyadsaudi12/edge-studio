@@ -57,21 +57,30 @@
 
 /* 2. Cleaner Sticky Topbar */
 .admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.85rem 1.5rem;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   gap: 0.8rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .topbar-title {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar-right {
-  gap: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 /* 3. Spacious Body & Quick Access Bar */
@@ -331,19 +340,22 @@ html[data-theme="dark"] .admin-projects-grid > *:hover {
   /* Bottom quick-nav dock on phones */
   .admin-mobile-nav {
     position: fixed;
-    inset-inline: 0.55rem;
+    left: 0.55rem;
+    right: 0.55rem;
     bottom: max(0.5rem, env(safe-area-inset-bottom));
-    z-index: 950;
+    height: 62px;
+    z-index: 1100;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    padding: 0.34rem 0.25rem;
+    padding: 0 0.25rem;
     border-radius: 20px;
     background: var(--bg-topbar);
     border: 1px solid var(--border-subtle);
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    direction: rtl;
   }
 
   html[data-theme="dark"] .admin-mobile-nav {

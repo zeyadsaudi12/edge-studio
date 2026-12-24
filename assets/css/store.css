@@ -17,8 +17,34 @@
 
 /* Unified, crisp navbar & dropdowns */
 .site-navbar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
   border-bottom: 1px solid var(--border-subtle);
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+.site-navbar .nav-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 1rem;
+  height: 72px;
+}
+
+.site-navbar .brand-logo-container,
+.site-navbar .nav-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.55rem;
+}
+
+.nav-dropdown-menu {
+  z-index: 1050;
 }
 
 html[data-theme="dark"] .site-navbar {
@@ -602,29 +628,36 @@ html[data-theme="dark"] .hero-3d-float i {
 /* 5. Improved Side-by-Side Menu Buttons (Navbar & Category Tabs) */
 @media (min-width: 769px) {
   .nav-menu {
-    display: inline-flex;
-    align-items: center;
+    position: static !important;
+    visibility: visible !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    margin-inline: auto !important;
+    width: auto !important;
+    max-width: none !important;
     gap: 0.3rem;
-    padding: 0.32rem;
+    padding: 0.3rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.78);
     border: 1px solid var(--border-subtle);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   }
 
   html[data-theme="dark"] .nav-menu {
-    background: rgba(15, 26, 46, 0.76);
-    border-color: rgba(148, 163, 184, 0.16);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    background: rgba(15, 26, 46, 0.85);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
   .nav-menu .nav-link {
-    padding: 0.46rem 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.44rem 0.92rem;
     border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 700;
+    line-height: 1.2;
     white-space: nowrap;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
@@ -940,6 +973,20 @@ html[data-theme="dark"] .slider-nav-btn {
   }
 
   /* Clean mobile top bar + app-like bottom icon dock */
+  .site-navbar {
+    height: 60px !important;
+  }
+
+  .site-navbar .nav-wrapper {
+    height: 60px !important;
+    gap: 0.5rem;
+  }
+
+  .site-navbar .brand-logo-img {
+    height: 32px !important;
+  }
+
+  .site-navbar .nav-menu,
   .mobile-menu-btn,
   .mobile-menu-toggle,
   .mobile-nav-btn,
@@ -947,13 +994,21 @@ html[data-theme="dark"] .slider-nav-btn {
     display: none !important;
   }
 
+  .site-navbar .nav-actions .btn-sm {
+    padding: 0.44rem 0.82rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
   body {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    padding-top: 60px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .whatsapp-float,
   .whatsapp-fab {
-    bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(92px + env(safe-area-inset-bottom)) !important;
   }
 }
 
@@ -965,25 +1020,28 @@ html[data-theme="dark"] .slider-nav-btn {
 @media (max-width: 768px) {
   .mobile-bottom-nav {
     position: fixed;
-    inset-inline: 0.65rem;
-    bottom: max(0.6rem, env(safe-area-inset-bottom));
-    z-index: 950;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    height: 64px;
+    z-index: 1100;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    padding: 0.38rem 0.35rem;
+    padding: 0 0.3rem;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    direction: rtl;
   }
 
   html[data-theme="dark"] .mobile-bottom-nav {
-    background: rgba(11, 20, 38, 0.9);
-    border-color: rgba(148, 163, 184, 0.18);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    background: rgba(11, 20, 38, 0.94);
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
   }
 
   .mobile-bottom-link {
@@ -991,14 +1049,15 @@ html[data-theme="dark"] .slider-nav-btn {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.18rem;
-    padding: 0.38rem 0.15rem;
-    border-radius: 16px;
+    gap: 0.2rem;
+    height: 50px;
+    padding: 0.25rem 0.1rem;
+    border-radius: 15px;
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.68rem;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1;
     transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1014,13 +1073,15 @@ html[data-theme="dark"] .slider-nav-btn {
 
   html[data-theme="dark"] .mobile-bottom-link.active {
     color: #60A5FA;
-    background: rgba(59, 130, 246, 0.18);
+    background: rgba(59, 130, 246, 0.2);
   }
 
   .mobile-bottom-link.is-cta {
     color: var(--edge-blue-vibrant);
-    margin-top: -1.15rem;
+    height: auto;
+    margin-top: -1.35rem;
     background: transparent !important;
+    overflow: visible;
   }
 
   html[data-theme="dark"] .mobile-bottom-link.is-cta {
@@ -1028,17 +1089,18 @@ html[data-theme="dark"] .slider-nav-btn {
   }
 
   .mobile-bottom-cta-circle {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--edge-blue-vibrant), #0A58CA);
     color: #FFFFFF;
-    box-shadow: 0 10px 24px rgba(29, 95, 233, 0.42);
+    box-shadow: 0 10px 24px rgba(29, 95, 233, 0.45);
     border: 3px solid var(--bg-card);
-    margin-bottom: 0.08rem;
+    margin-bottom: 0.12rem;
   }
 
   .mobile-bottom-cta-circle i {

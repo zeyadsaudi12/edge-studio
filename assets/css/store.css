@@ -415,7 +415,7 @@ html[data-theme="dark"] .portfolio-skeleton-line {
    EDGE 3D Experience, Mouse Spotlight, Background Motion & Fade Sliders
    ========================================================================== */
 
-/* Interactive Starry Night Sky Canvas */
+/* Interactive Starry Night Sky Canvas — visible behind EVERY section */
 .edge-starfield-canvas {
   position: fixed;
   inset: 0;
@@ -435,6 +435,50 @@ footer {
 
 .site-navbar {
   z-index: 1000;
+}
+
+/* Make section bands translucent so the moving starfield shines through everywhere */
+.hero-section,
+.portfolio-section,
+.books-section,
+.order-section,
+.section#why-us,
+.section#faq,
+.site-navbar + main:not(.login-page-main) {
+  background: transparent !important;
+}
+
+html[data-theme="dark"] .hero-section,
+html[data-theme="dark"] .portfolio-section,
+html[data-theme="dark"] .books-section,
+html[data-theme="dark"] .order-section,
+html[data-theme="dark"] .section#why-us,
+html[data-theme="dark"] .section#faq,
+html[data-theme="dark"] .site-navbar + main:not(.login-page-main) {
+  background: transparent !important;
+}
+
+.portfolio-section,
+.order-section,
+.section#faq {
+  background: rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: none;
+}
+
+html[data-theme="dark"] .portfolio-section,
+html[data-theme="dark"] .order-section,
+html[data-theme="dark"] .section#faq {
+  background: rgba(11, 18, 32, 0.35) !important;
+}
+
+.site-footer {
+  background: rgba(17, 28, 46, 0.88) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] .site-footer {
+  background: rgba(7, 13, 23, 0.82) !important;
 }
 
 /* 1. Animated Background Grid & Breathing Blobs */

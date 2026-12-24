@@ -11,6 +11,11 @@
   min-height: 100vh;
   position: relative;
   z-index: 1;
+  background: transparent !important;
+}
+
+.admin-main {
+  background: transparent !important;
 }
 
 .admin-sidebar {

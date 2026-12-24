@@ -415,6 +415,28 @@ html[data-theme="dark"] .portfolio-skeleton-line {
    EDGE 3D Experience, Mouse Spotlight, Background Motion & Fade Sliders
    ========================================================================== */
 
+/* Interactive Starry Night Sky Canvas */
+.edge-starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.site-navbar,
+main,
+section,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.site-navbar {
+  z-index: 1000;
+}
+
 /* 1. Animated Background Grid & Breathing Blobs */
 @keyframes edgeBlobDrift1 {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }

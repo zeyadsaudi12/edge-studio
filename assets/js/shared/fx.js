@@ -198,7 +198,203 @@
     return { refresh, track };
   }
 
+  function initStarfield() {
+    if (reducedMotion) return;
+    if (document.getElementById('edge-starfield-canvas')) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'edge-starfield-canvas';
+    canvas.className = 'edge-starfield-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.prepend(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars = [];
+    let rafId = null;
+    let paused = false;
+
+    const mouse = { x: -9999, y: -9999, nx: 0, ny: 0, active: false };
+    const MOUSE_RADIUS = 135;
+
+    function isDark() {
+      return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    function createStars() {
+      const area = width * height;
+      const isMobile = width < 768;
+      const count = Math.max(isMobile ? 42 : 70, Math.min(isMobile ? 75 : 155, Math.round(area / 12000)));
+      stars = Array.from({ length: count }, () => {
+        const depth = 0.25 + Math.random() * 0.95;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          ox: 0,
+          oy: 0,
+          r: (0.7 + Math.random() * 1.9) * (0.65 + depth * 0.4),
+          vx: (Math.random() - 0.5) * 0.22 * depth,
+          vy: (-0.08 - Math.random() * 0.16) * depth,
+          alpha: 0.28 + Math.random() * 0.68,
+          twinkleSpeed: 0.008 + Math.random() * 0.02,
+          twinklePhase: Math.random() * Math.PI * 2,
+          depth,
+          huePick: Math.random()
+        };
+      });
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      createStars();
+    }
+
+    function drawFrame() {
+      if (paused) return;
+      ctx.clearRect(0, 0, width, height);
+
+      const dark = isDark();
+      const nearStars = [];
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.twinklePhase += s.twinkleSpeed;
+
+        // Wrap seamlessly around viewport edges
+        if (s.x < -10) s.x = width + 10;
+        if (s.x > width + 10) s.x = -10;
+        if (s.y < -10) s.y = height + 10;
+        if (s.y > height + 10) s.y = -10;
+
+        // Parallax shift with cursor position
+        const px = mouse.nx * 22 * s.depth;
+        const py = mouse.ny * 22 * s.depth;
+
+        let drawX = s.x + px + s.ox;
+        let drawY = s.y + py + s.oy;
+
+        // Gentle repulsion near the mouse cursor
+        if (mouse.active) {
+          const dx = drawX - mouse.x;
+          const dy = drawY - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < MOUSE_RADIUS && dist > 0.1) {
+            const force = (1 - dist / MOUSE_RADIUS) * 1.4;
+            s.ox += (dx / dist) * force;
+            s.oy += (dy / dist) * force;
+          }
+          if (dist < MOUSE_RADIUS * 1.15) {
+            nearStars.push({ x: drawX, y: drawY, dist });
+          }
+        }
+
+        // Smooth spring return
+        s.ox *= 0.92;
+        s.oy *= 0.92;
+        drawX = s.x + px + s.ox;
+        drawY = s.y + py + s.oy;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(s.twinklePhase);
+        const a = s.alpha * twinkle * (dark ? 0.95 : 0.48);
+
+        let color;
+        if (dark) {
+          color = s.huePick > 0.72
+            ? `rgba(125, 211, 252, ${a.toFixed(3)})`
+            : (s.huePick > 0.45 ? `rgba(191, 219, 254, ${a.toFixed(3)})` : `rgba(255, 255, 255, ${a.toFixed(3)})`);
+        } else {
+          color = s.huePick > 0.55
+            ? `rgba(29, 95, 233, ${a.toFixed(3)})`
+            : `rgba(14, 165, 233, ${a.toFixed(3)})`;
+        }
+
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        // Subtle glow halo on larger stars in dark mode
+        if (dark && s.r > 1.7) {
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.r * 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(96, 165, 250, ${(a * 0.16).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      // Delicate constellation lines connecting stars near the cursor
+      if (mouse.active && nearStars.length > 1) {
+        const limit = Math.min(nearStars.length, 24);
+        for (let i = 0; i < limit; i++) {
+          for (let j = i + 1; j < limit; j++) {
+            const dx = nearStars[i].x - nearStars[j].x;
+            const dy = nearStars[i].y - nearStars[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < 95) {
+              const lineAlpha = (1 - d / 95) * (dark ? 0.28 : 0.16);
+              ctx.beginPath();
+              ctx.moveTo(nearStars[i].x, nearStars[i].y);
+              ctx.lineTo(nearStars[j].x, nearStars[j].y);
+              ctx.strokeStyle = dark
+                ? `rgba(96, 165, 250, ${lineAlpha.toFixed(3)})`
+                : `rgba(29, 95, 233, ${lineAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.nx = (e.clientX / Math.max(1, width)) - 0.5;
+      mouse.ny = (e.clientY / Math.max(1, height)) - 0.5;
+      mouse.active = true;
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => {
+      mouse.active = false;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        paused = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      } else {
+        paused = false;
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 160);
+    }, { passive: true });
+
+    resize();
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
   function init() {
+    initStarfield();
     initMouseSpotlightAndParallax();
     init3DTilt();
   }

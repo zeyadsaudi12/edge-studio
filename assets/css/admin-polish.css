@@ -4,11 +4,13 @@
    polished project/book cards, and mobile bottom navigation.
    ========================================================================== */
 
-/* 1. Elevated Sidebar & Navigation */
+/* Ensure starfield sits cleanly behind admin panels */
 .admin-layout {
   display: flex;
   width: 100%;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
 .admin-sidebar {

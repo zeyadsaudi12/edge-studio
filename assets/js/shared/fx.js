@@ -206,6 +206,7 @@
     canvas.id = 'edge-starfield-canvas';
     canvas.className = 'edge-starfield-canvas';
     canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;';
     document.body.prepend(canvas);
 
     const ctx = canvas.getContext('2d');

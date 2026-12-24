@@ -362,21 +362,19 @@ html[data-theme="dark"] .portfolio-skeleton-line {
   }
 
   .portfolio-tabs {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    justify-content: flex-start !important;
-    padding-bottom: 0.7rem !important;
-    scrollbar-width: none;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 0.48rem !important;
+    padding: 0.25rem 0 0.55rem !important;
+    margin-inline: 0 !important;
   }
 
-  .portfolio-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tab-btn {
-    flex-shrink: 0;
+  .portfolio-tabs .tab-btn {
+    flex: 0 0 auto;
     white-space: nowrap;
+    padding: 0.48rem 0.85rem;
+    font-size: 0.82rem;
   }
 }
 
@@ -647,35 +645,36 @@ html[data-theme="dark"] .hero-3d-float i {
   }
 }
 
-.portfolio-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
+.portfolio-tabs,
+.site-navbar + main:not(.login-page-main) .portfolio-tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.6rem;
   max-width: 100%;
-  margin: 0 auto 1.4rem;
-  padding: 0.45rem 1.2rem 0.75rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
-}
-
-.portfolio-tabs::-webkit-scrollbar {
-  display: none;
+  margin: 0 auto 1.6rem;
+  padding: 0.4rem 0.25rem 0.6rem;
+  overflow: visible !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
 .portfolio-tabs .tab-btn {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   white-space: nowrap;
-  padding: 0.58rem 1.12rem;
-  font-size: 0.86rem;
+  padding: 0.56rem 1.05rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  line-height: 1.2;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
+  color: var(--text-main);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }

@@ -78,7 +78,6 @@
           </div>
         </details>
         <a href="#books" class="nav-link">الكتب</a>
-        <a href="#pricing" class="nav-link">الأسعار</a>
         <details class="nav-dropdown">
           <summary class="nav-link">المزيد <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
           <div class="nav-dropdown-menu">
@@ -256,8 +255,16 @@
         <h2 class="section-title">تصفح الكتب بهدوء وراحة</h2>
         <p class="section-subtitle">كتب مختارة يمكنك معاينتها صفحة بصفحة بتقليب أنيق ومريح</p>
       </div>
-      <div class="books-grid" id="books-grid">
-        <div class="books-empty">جاري تحميل المكتبة...</div>
+      <div class="edge-slider-shell" id="books-slider-shell">
+        <button type="button" class="slider-nav-btn prev" aria-label="السابق">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="books-grid edge-slider-track" id="books-grid">
+          <div class="books-empty">جاري تحميل المكتبة...</div>
+        </div>
+        <button type="button" class="slider-nav-btn next" aria-label="التالي">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
       </div>
     </div>
   </section>
@@ -288,26 +295,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 4. قسم قائمة الأسعار والخدمات المنفصلة (Pricing Guide) -->
-  <section class="pricing-section" id="pricing">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-badge">
-          <i class="fa-solid fa-tags"></i> قائمة الأسعار الشفافة
-        </div>
-        <h2 class="section-title">باقات وخدمات التصميم</h2>
-        <p class="section-subtitle">
-          اختر الباقة المناسبة لميزانيتك واحتياجاتك بدون أي تكاليف خفية، مع إمكانية التخصيص الكامل
-        </p>
-      </div>
-
-      <!-- حاوية الباقات حسب الأقسام الثلاثة -->
-      <div id="pricing-categories-container">
-        <!-- تتولد ديناميكياً من pricing.js -->
-      </div>
-    </div>
-  </section>
 
   <!-- 5. نظام تقديم الطلبات التفاعلي الذكي (Smart Order Request Wizard) -->
   <section class="order-section" id="order-wizard-section">
@@ -890,7 +877,6 @@
           <h4 class="footer-col-title">روابط سريعة</h4>
           <ul class="footer-links">
             <li><a href="#hero" class="footer-link">الرئيسية</a></li>
-            <li><a href="#pricing" class="footer-link">قائمة الأسعار والخدمات</a></li>
             <li><a href="#order-wizard-section" class="footer-link">تقديم طلب تصميم</a></li>
             <li><a href="#why-us" class="footer-link">معايير العمل</a></li>
           </ul>

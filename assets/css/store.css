@@ -729,12 +729,18 @@ html[data-theme="dark"] .hero-3d-float i {
 }
 
 .edge-slider-track > .portfolio-card,
+.edge-slider-track > .book-card,
 .edge-slider-track > .portfolio-skeleton {
   flex: 0 0 clamp(270px, 31vw, 355px);
   scroll-snap-align: center;
 }
 
-.edge-slider-track > .portfolio-empty-state {
+.edge-slider-track > .book-card {
+  flex: 0 0 clamp(230px, 24vw, 290px);
+}
+
+.edge-slider-track > .portfolio-empty-state,
+.edge-slider-track > .books-empty {
   flex: 1 0 100%;
 }
 
@@ -813,14 +819,16 @@ html[data-theme="dark"] .slider-nav-btn {
   }
 }
 
-.portfolio-card {
+.portfolio-card,
+.book-card {
   position: relative;
   transform-style: preserve-3d;
   animation: edgeCardRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) both;
   will-change: transform;
 }
 
-.portfolio-card::before {
+.portfolio-card::before,
+.book-card::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -833,6 +841,7 @@ html[data-theme="dark"] .slider-nav-btn {
 }
 
 .portfolio-card.is-tilting,
+.book-card.is-tilting,
 .hero-card-glass.is-tilting {
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-5px);
   transition: transform 0.08s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;

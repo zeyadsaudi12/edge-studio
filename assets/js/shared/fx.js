@@ -64,7 +64,7 @@
     if (reducedMotion || !finePointer) return;
 
     const MAX_TILT = 8;
-    const selector = '.portfolio-card, .hero-card-glass, .edge-3d-tilt';
+    const selector = '.portfolio-card, .book-card, .hero-card-glass, .edge-3d-tilt';
     let currentCard = null;
 
     function resetCard(card) {
@@ -116,7 +116,7 @@
     shell.dataset.sliderBound = 'true';
 
     function getStepSize() {
-      const firstCard = track.querySelector('.portfolio-card, .portfolio-skeleton');
+      const firstCard = track.querySelector('.portfolio-card, .book-card, .portfolio-skeleton');
       if (firstCard) return firstCard.getBoundingClientRect().width + 20;
       return Math.max(280, track.clientWidth * 0.72);
     }

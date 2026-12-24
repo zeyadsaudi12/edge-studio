@@ -4,7 +4,6 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
   window.EdgeStorePortfolio?.init();
-  window.EdgeStorePricing?.init();
   window.EdgeStoreOrderWizard?.init();
   window.EdgeStoreBooks?.init();
 

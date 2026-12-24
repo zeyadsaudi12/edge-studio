@@ -47,6 +47,8 @@
 
   function initBooks() {
     const grid = document.getElementById('books-grid');
+    const sliderShell = document.getElementById('books-slider-shell');
+    const booksSlider = window.EdgeFX?.bindSlider ? window.EdgeFX.bindSlider(sliderShell) : null;
     const modal = document.getElementById('book-reader-modal');
     const titleElement = document.getElementById('book-reader-title');
     let pdfFrame = document.getElementById('book-pdf-frame');
@@ -142,6 +144,7 @@
         const data = await response.json();
         if (!response.ok || !data.success || !Array.isArray(data.books) || data.books.length === 0) {
           grid.innerHTML = '<div class="books-empty">لا توجد كتب منشورة حالياً.</div>';
+          booksSlider?.refresh();
           return;
         }
 
@@ -164,8 +167,10 @@
           card.dataset.bookJson = JSON.stringify(book);
           grid.appendChild(card);
         });
+        requestAnimationFrame(() => booksSlider?.refresh());
       } catch (error) {
         grid.innerHTML = '<div class="books-empty">تعذر تحميل المكتبة حالياً.</div>';
+        booksSlider?.refresh();
       }
     }
 

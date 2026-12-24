@@ -1,5 +1,5 @@
 /**
- * EDGE Store - Fast Paginated Portfolio & Packaging Showcase
+ * EDGE Store - Fast Paginated Portfolio Showcase
  * Uses lightweight /api/projects endpoint with server-side filtering & pagination
  */
 (() => {
@@ -8,17 +8,14 @@
 
   function initStorePortfolio() {
     const portfolioContainer = document.getElementById('portfolio-grid');
-    const packagingContainer = document.getElementById('packaging-grid');
     const portfolioShell = document.getElementById('portfolio-slider-shell');
-    const packagingShell = document.getElementById('packaging-slider-shell');
     const portfolioTabs = document.querySelectorAll('.portfolio-tabs .tab-btn');
     const showingInfo = document.getElementById('portfolio-showing-info');
     const btnViewAll = document.getElementById('btn-view-all-gallery');
 
-    if (!portfolioContainer && !packagingContainer) return;
+    if (!portfolioContainer) return;
 
     const portfolioSlider = window.EdgeFX?.bindSlider(portfolioShell);
-    const packagingSlider = window.EdgeFX?.bindSlider(packagingShell);
 
     let currentCategory = 'all';
     let showAllMode = false;
@@ -160,42 +157,6 @@
       }
     }
 
-    async function loadPackagingShowcase() {
-      if (!packagingContainer) return;
-      packagingContainer.innerHTML = createSkeletonCards(3);
-      try {
-        const res = await fetch('/api/projects?category=packaging&page=1&limit=12&counts=false');
-        const data = await res.json();
-        const items = data.success && Array.isArray(data.projects) ? data.projects : [];
-        packagingContainer.innerHTML = '';
-
-        if (items.length === 0) {
-          packagingContainer.innerHTML = `
-            <div class="portfolio-empty-state">
-              <i class="fa-solid fa-box-open fa-3x"></i>
-              <p>سيتم عرض مشاريع الباكديجنج وتغليف المنتجات هنا فور إضافتها من لوحة التحكم.</p>
-            </div>
-          `;
-          packagingSlider?.refresh();
-          return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        items.forEach((item, index) => {
-          fragment.appendChild(createPortfolioCard(item, index, openItem));
-        });
-        packagingContainer.appendChild(fragment);
-        requestAnimationFrame(() => packagingSlider?.refresh());
-      } catch (err) {
-        packagingContainer.innerHTML = `
-          <div class="portfolio-empty-state">
-            <i class="fa-solid fa-box-open fa-2x"></i>
-            <p>تعذر تحميل قسم الباكديجنج حالياً.</p>
-          </div>
-        `;
-      }
-    }
-
     portfolioTabs.forEach(tab => {
       tab.addEventListener('click', () => {
         portfolioTabs.forEach(t => t.classList.remove('active'));
@@ -225,20 +186,7 @@
       loadPortfolioPage({ reset: true });
     });
 
-    document.getElementById('btn-order-packaging')?.addEventListener('click', () => {
-      if (typeof window.selectPackageAndGoToWizard === 'function') {
-        window.selectPackageAndGoToWizard({
-          id: 'print-custom',
-          categoryId: 'print',
-          categoryName: 'مطبوعات وتغليف',
-          name: 'طلب تصميم باكديجنج وتغليف منتجات',
-          price: '200'
-        });
-      }
-    });
-
     loadPortfolioPage({ reset: true });
-    loadPackagingShowcase();
   }
 
   window.EdgeStorePortfolio = { init: initStorePortfolio };

@@ -931,10 +931,8 @@ document.addEventListener('DOMContentLoaded', () => {
     profiles: 'بروفايلات (Profiles)',
     thum: 'صور مصغرة (Thum)',
     certificates: 'شهادات تقدير',
-    packaging: 'باكديجنج وتغليف (Packaging)',
     social: 'سوشيال ميديا',
-    print: 'مطبوعات وتغليف',
-    branding: 'هوية بصرية'
+    print: 'مطبوعات'
   };
 
   let selectedRawFiles = [];
@@ -1263,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // تحديث أعداد المشاريع في الأزرار
     const countAll = allProjects.length;
-    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'packaging', 'social', 'print', 'branding'];
+    const cats = ['posts', 'covers', 'frames', 'profiles', 'thum', 'certificates', 'social', 'print'];
     if (document.getElementById('count-all-proj')) document.getElementById('count-all-proj').textContent = countAll;
     cats.forEach(c => {
       const el = document.getElementById(`count-${c}-proj`);

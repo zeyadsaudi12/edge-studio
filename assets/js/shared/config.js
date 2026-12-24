@@ -11,10 +11,8 @@
     { id: 'profiles', label: 'بروفايلات', fullLabel: 'بروفايلات (Profiles)', icon: 'fa-solid fa-id-badge' },
     { id: 'thum', label: 'ثمنيل Thum', fullLabel: 'صور مصغرة (Thum)', icon: 'fa-brands fa-youtube' },
     { id: 'certificates', label: 'شهادات تقدير', fullLabel: 'شهادات تقدير', icon: 'fa-solid fa-award' },
-    { id: 'packaging', label: 'باكدجنج', fullLabel: 'باكديجنج وتغليف (Packaging)', icon: 'fa-solid fa-box-open' },
     { id: 'social', label: 'سوشيال ميديا', fullLabel: 'سوشيال ميديا', icon: 'fa-solid fa-share-nodes' },
-    { id: 'print', label: 'مطبوعات', fullLabel: 'مطبوعات وتغليف', icon: 'fa-solid fa-print' },
-    { id: 'branding', label: 'هوية بصرية', fullLabel: 'هويات بصرية', icon: 'fa-solid fa-wand-magic-sparkles' }
+    { id: 'print', label: 'مطبوعات', fullLabel: 'مطبوعات', icon: 'fa-solid fa-print' }
   ];
 
   const CATEGORY_TITLE_MAP = Object.fromEntries(

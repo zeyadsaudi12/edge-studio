@@ -112,14 +112,12 @@
 
     function requestSpecificCategory(catId, projectTitle) {
       const wizardCatMap = {
-        packaging: 'print',
         print: 'print',
         certificates: 'print',
-        branding: 'branding',
-        profiles: 'branding'
+        profiles: 'social'
       };
       const mappedCategoryId = wizardCatMap[catId] ||
-        (catId === 'social' || catId === 'print' || catId === 'branding' ? catId : 'social');
+        (catId === 'social' || catId === 'print' ? catId : 'social');
       selectPackageAndGoToWizard({
         id: mappedCategoryId + '-custom',
         categoryId: mappedCategoryId,
@@ -401,13 +399,6 @@
         details['اتجاه التصميم'] = document.getElementById('print-sides')?.value || 'وجهين';
         details['مواصفات الطباعة والخامات'] = document.getElementById('print-specs-notes')?.value.trim() || 'حسب توصية المصمم';
         details['النصوص والبيانات للطباعة'] = document.getElementById('print-content-text')?.value.trim() || 'سيتم إرسالها';
-      } else if (catId === 'branding') {
-        details['اسم البراند عربي / إنجليزي'] = document.getElementById('brand-full-name')?.value.trim() || orderState.contact.brandName;
-        details['مجال ونشاط الشركة بالتفصيل'] = document.getElementById('brand-industry-desc')?.value.trim() || 'غير محدد';
-        details['الجمهور المستهدف'] = document.getElementById('brand-target-audience')?.value.trim() || 'عام';
-        details['الطابع والنمط المفضل'] = document.getElementById('brand-style-vibe')?.value || 'مودرن وعصري';
-        details['حالة الشعار'] = document.getElementById('brand-logo-status')?.value || 'شعار وهوية جديدة من الصفر';
-        details['ملاحظات وأفكار ملهمة'] = document.getElementById('brand-extra-notes')?.value.trim() || 'لا توجد ملاحظات إضافية';
       }
       orderState.serviceDetails = details;
     }

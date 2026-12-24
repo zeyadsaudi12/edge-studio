@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EDGE Studio | استوديو التصميم الإبداعي - سوشيال ميديا ومطبوعات وهوية بصرية</title>
-  <meta name="description" content="منصة واستوديو EDGE لعرض أعمال التصميم الجرافيكي الاحترافي وطلب خدمات السوشيال ميديا، المطبوعات، والهوية البصرية مع حساب الأسعار وإرسال تفاصيل طلبك مباشرة.">
+  <title>EDGE Studio | استوديو التصميم الإبداعي - سوشيال ميديا ومطبوعات</title>
+  <meta name="description" content="منصة واستوديو EDGE لعرض أعمال التصميم الجرافيكي الاحترافي وطلب خدمات السوشيال ميديا والمطبوعات مع حساب الأسعار وإرسال تفاصيل طلبك مباشرة.">
   
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/img/logo-blue.png">
@@ -73,8 +73,6 @@
             <a href="/portfolio?cat=profiles">بروفايلات</a>
             <a href="/portfolio?cat=thum">ثمنيل Thum</a>
             <a href="/portfolio?cat=certificates">شهادات تقدير</a>
-            <a href="/portfolio?cat=packaging">باكدجنج وتغليف</a>
-            <a href="/portfolio?cat=branding">هوية بصرية</a>
           </div>
         </details>
         <a href="#books" class="nav-link">الكتب</a>
@@ -210,12 +208,6 @@
         </button>
         <button class="tab-btn" data-filter="certificates">
           <i class="fa-solid fa-award"></i> شهادات تقدير (<span id="home-count-certificates">0</span>)
-        </button>
-        <button class="tab-btn" data-filter="packaging">
-          <i class="fa-solid fa-box-open"></i> باكدجنج (<span id="home-count-packaging">0</span>)
-        </button>
-        <button class="tab-btn" data-filter="branding">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> هوية (<span id="home-count-branding">0</span>)
         </button>
       </div>
 
@@ -375,19 +367,11 @@
               </div>
 
               <!-- مطبوعات -->
-              <div class="service-choice-item" data-service-id="print" data-service-name="مطبوعات وتغليف" data-base-price="200">
+              <div class="service-choice-item" data-service-id="print" data-service-name="مطبوعات" data-base-price="200">
                 <div class="service-choice-icon"><i class="fa-solid fa-print"></i></div>
                 <h4 class="service-choice-name">مطبوعات</h4>
-                <p class="service-choice-sub">كروت عمل، بروشورات، رول أب، منيو، وتغليف</p>
+                <p class="service-choice-sub">كروت عمل، بروشورات، رول أب، ومنيو</p>
                 <div class="service-choice-price">يبدأ من 200 ج.م</div>
-              </div>
-
-              <!-- هوية بصرية -->
-              <div class="service-choice-item" data-service-id="branding" data-service-name="هوية بصرية" data-base-price="750">
-                <div class="service-choice-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                <h4 class="service-choice-name">هوية بصرية</h4>
-                <p class="service-choice-sub">شعارات، دليل براند كامل، خطوط وتطبيقات</p>
-                <div class="service-choice-price">يبدأ من 750 ج.م</div>
               </div>
             </div>
 
@@ -603,7 +587,6 @@
                     <option value="رول أب بنر (Rollup Stand)">رول أب بنر (Rollup Stand)</option>
                     <option value="قائمة طعام (Menu)">قائمة طعام (Menu)</option>
                     <option value="ورق مراسلات وأظرف (Stationery)">ورق مراسلات وأظرف (Stationery)</option>
-                    <option value="أكياس وتغليف منتجات (Packaging / Box)">أكياس وتغليف منتجات (Packaging)</option>
                     <option value="ستيكر ولاصق عبوات (Label)">ستيكر ولاصق عبوات (Label)</option>
                   </select>
                 </div>
@@ -633,55 +616,6 @@
                     البيانات والنصوص المطلوب طباعتها على التصميم:
                   </label>
                   <textarea id="print-content-text" class="form-textarea" placeholder="اكتب هنا جميع النصوص، العناوين، أرقام الهواتف، العناوين الجغرافية، وقائمة الأسعار أو الخدمات المطلوب تضمينها بالمطبوعة..."></textarea>
-                </div>
-              </div>
-            </div>
-
-            <!-- فورم تفاصيل الهوية البصرية -->
-            <div class="service-conditional-box" id="conditional-branding">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label class="form-label" for="brand-full-name">اسم البراند الدقيق (بالعربي والإنجليزي):</label>
-                  <input type="text" id="brand-full-name" class="form-input" placeholder="مثال: إيدج أكاديمي | EDGE ACADEMY">
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="brand-style-vibe">النمط والطابع المفضل للهوية:</label>
-                  <select id="brand-style-vibe" class="form-select">
-                    <option value="عصري ومودرن (Modern & Clean)">عصري ومودرن (Modern & Clean)</option>
-                    <option value="مينيمال وبسيط للغاية (Minimalist)">مينيمال وبسيط للغاية (Minimalist)</option>
-                    <option value="فخم وكلاسيكي راقي (Luxury & Elegant)">فخم وكلاسيكي راقي (Luxury & Elegant)</option>
-                    <option value="تقني ومستقبلي (Tech & Futuristic)">تقني ومستقبلي (Tech & Futuristic)</option>
-                    <option value="شبابي وجريء (Bold & Playful)">شبابي وجريء (Bold & Playful)</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="brand-logo-status">حالة الشعار:</label>
-                  <select id="brand-logo-status" class="form-select">
-                    <option value="مشروع جديد بالكامل يحتاج ابتكار من الصفر">مشروع جديد بالكامل يحتاج ابتكار من الصفر</option>
-                    <option value="تطوير وإعادة تصميم هوية وشعار قديم (Rebranding)">تطوير وإعادة تصميم هوية وشعار قديم (Rebranding)</option>
-                    <option value="لدي شعار بالفعل وأحتاج دليل هوية وتطبيقات فقط">لدي شعار بالفعل وأحتاج دليل هوية وتطبيقات فقط</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label" for="brand-target-audience">من هو جمهورك المستهدف؟</label>
-                  <input type="text" id="brand-target-audience" class="form-input" placeholder="مثال: طلاب الجامعات، أصحاب الشركات، فئة الشباب...">
-                </div>
-
-                <div class="form-group full-width">
-                  <label class="form-label" for="brand-industry-desc">
-                    نبذة عن مجال عمل الشركة وأهم ما يميزكم عن المنافسين:
-                  </label>
-                  <textarea id="brand-industry-desc" class="form-textarea" placeholder="اشرح لنا طبيعة عمل الشركة، رؤيتكم، والرسالة التي تودون إيصالها للعملاء من خلال التصميم..."></textarea>
-                </div>
-
-                <div class="form-group full-width">
-                  <label class="form-label" for="brand-extra-notes">
-                    أي شعارات أو علامات تجارية تعجبكم كأمثلة استلهام:
-                  </label>
-                  <input type="text" id="brand-extra-notes" class="form-input" placeholder="روابط أو أسماء شركات يعجبك أسلوبها البصري...">
                 </div>
               </div>
             </div>
@@ -867,9 +801,8 @@
           <h4 class="footer-col-title">أقسام الأعمال</h4>
           <ul class="footer-links">
             <li><a href="#portfolio" class="footer-link">سوشيال ميديا</a></li>
-            <li><a href="#portfolio" class="footer-link">مطبوعات وتغليف</a></li>
-            <li><a href="#portfolio" class="footer-link">هوية بصرية كاملة</a></li>
-            <li><a href="#portfolio" class="footer-link">أدلة الهوية واللوجوهات</a></li>
+            <li><a href="#portfolio" class="footer-link">مطبوعات</a></li>
+            <li><a href="#books" class="footer-link">مكتبة الكتب</a></li>
           </ul>
         </div>
 
